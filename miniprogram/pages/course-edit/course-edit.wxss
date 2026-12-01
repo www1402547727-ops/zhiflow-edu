@@ -1,0 +1,277 @@
+.edit-page {
+  padding-top: 22rpx;
+}
+
+.edit-heading {
+  padding: 12rpx 6rpx 24rpx;
+}
+
+.edit-kicker {
+  color: #2e8258;
+  font-size: 20rpx;
+  font-weight: 750;
+  letter-spacing: 3rpx;
+}
+
+.edit-title {
+  margin-top: 10rpx;
+  font-size: 40rpx;
+  font-weight: 800;
+}
+
+.edit-subtitle {
+  margin-top: 8rpx;
+  color: #7b867e;
+  font-size: 23rpx;
+}
+
+.form-card {
+  padding: 4rpx 26rpx;
+}
+
+.form-section {
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #edf1ee;
+}
+
+.form-section:last-of-type {
+  border-bottom: 0;
+}
+
+.form-section__title {
+  margin-bottom: 22rpx;
+  font-size: 27rpx;
+  font-weight: 750;
+}
+
+.type-switch {
+  display: flex;
+  gap: 10rpx;
+  padding: 7rpx;
+  margin-bottom: 18rpx;
+  border-radius: 22rpx;
+  background: #eef2ef;
+}
+
+.type-option {
+  flex: 1;
+  height: 68rpx;
+  border-radius: 17rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6f7a72;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.type-option-active {
+  color: var(--brand);
+  background: #ffffff;
+  box-shadow: 0 5rpx 15rpx rgba(25, 61, 41, 0.08);
+}
+
+.target-select-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6rpx 4rpx 12rpx;
+}
+
+.quick-create-target {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  color: var(--brand);
+  background: var(--green-100);
+  font-size: 22rpx;
+  font-weight: 750;
+}
+
+.select-row {
+  min-height: 104rpx;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #e1e9e3;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fbfcfb;
+}
+
+.select-row.compact {
+  min-height: 88rpx;
+}
+
+.select-label,
+.field-label {
+  color: #7c877f;
+  font-size: 22rpx;
+}
+
+.select-value {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.select-placeholder {
+  color: #a5ada7;
+  font-weight: 400;
+}
+
+.select-arrow {
+  color: #9aa39d;
+  font-size: 42rpx;
+  font-weight: 300;
+}
+
+.field-block {
+  margin-top: 22rpx;
+}
+
+.text-input,
+.note-input {
+  width: 100%;
+  margin-top: 10rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid #e1e9e3;
+  border-radius: 20rpx;
+  background: #fbfcfb;
+  font-size: 27rpx;
+}
+
+.text-input {
+  height: 84rpx;
+}
+
+.note-input {
+  min-height: 150rpx;
+  padding-top: 20rpx;
+  padding-bottom: 20rpx;
+  line-height: 1.6;
+}
+
+.placeholder {
+  color: #a6afa9;
+}
+
+.quick-scroll {
+  width: 100%;
+  margin-top: 14rpx;
+}
+
+.quick-row {
+  display: flex;
+  gap: 10rpx;
+  white-space: nowrap;
+}
+
+.quick-chip {
+  padding: 12rpx 22rpx;
+  border: 1rpx solid #dfe8e2;
+  border-radius: 999rpx;
+  color: #5f6c63;
+  background: #ffffff;
+  font-size: 23rpx;
+}
+
+.quick-chip-active {
+  color: #176b45;
+  border-color: #9bc5ac;
+  background: #eaf5ee;
+}
+
+.time-grid {
+  display: flex;
+  align-items: flex-end;
+  gap: 10rpx;
+  margin-top: 18rpx;
+}
+
+.time-grid picker {
+  flex: 1;
+}
+
+.time-box {
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #e1e9e3;
+  border-radius: 22rpx;
+  background: #fbfcfb;
+}
+
+.time-value {
+  margin-top: 8rpx;
+  font-size: 36rpx;
+  font-weight: 750;
+  letter-spacing: 1rpx;
+}
+
+.time-divider {
+  padding-bottom: 27rpx;
+  color: #8c968f;
+  font-size: 22rpx;
+}
+
+.status-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+  color: #657168;
+  font-size: 24rpx;
+}
+
+.status-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+}
+
+.status-option {
+  padding: 18rpx 12rpx;
+  border-radius: 16rpx;
+  color: #6d786f;
+  background: #eef2ef;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.status-option-active {
+  color: #176b45;
+  background: #dff0e6;
+}
+
+.status-option-leave {
+  color: #b54708;
+  background: #fef0c7;
+  border: 1rpx solid #f79009;
+}
+
+.status-help {
+  margin-top: 12rpx;
+  color: #7d8880;
+  font-size: 21rpx;
+}
+
+.error-box {
+  margin-top: 18rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 18rpx;
+  color: #a33333;
+  background: #fcecec;
+  font-size: 24rpx;
+}
+
+.save-btn {
+  margin-top: 22rpx;
+  box-shadow: 0 12rpx 26rpx rgba(23, 107, 69, 0.18);
+}
+
+.complete-course-btn {
+  margin-top: 14rpx;
+}
+
+.delete-btn {
+  margin-top: 14rpx;
+}

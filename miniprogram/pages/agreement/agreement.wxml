@@ -1,0 +1,29 @@
+<view class="page legal-page">
+  <view class="legal-kicker">ZhiFlow 知序</view>
+  <view class="legal-title">用户协议</view>
+  <view class="legal-meta">版本 v1</view>
+
+  <view class="legal-card card">
+    <view class="legal-section">
+      <view class="legal-heading">一、服务内容</view>
+      <view class="legal-text">ZhiFlow 知序用于老师维护课程、学生名单、考试成绩和课堂反馈，并向已绑定的家长展示其孩子的课程与学习记录。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">二、账号使用</view>
+      <view class="legal-text">老师账号由平台人工开通。学生账号由老师创建，家长通过老师生成的绑定码绑定孩子。请勿转借账号或将绑定码发给无关人员。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">三、内容准确性</view>
+      <view class="legal-text">课程时间、成绩、试卷和课堂反馈由老师维护并发布。家长和学生如有疑问，请直接联系任课老师。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">四、使用边界</view>
+      <view class="legal-text">不得上传违法、侵权或与教学无关的内容；不得尝试访问他人的学生档案、成绩或文件。系统会记录必要的登录与操作审计。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">五、服务调整</view>
+      <view class="legal-text">因维护、升级或不可抗力导致服务短暂中断时，平台会尽快恢复。重要规则变化会通过新版本说明告知。</view>
+    </view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>

@@ -1,0 +1,286 @@
+<template name="inlineMediaList">
+  <view class="inline-media-list">
+    <view
+      class="inline-media-card"
+      wx:for="{{media}}"
+      wx:key="name"
+      wx:for-index="mediaIndex"
+    >
+      <view class="inline-media-head">
+        <view class="inline-media-heading">
+          <view class="media-title">{{item.display_label}}</view>
+          <view class="media-origin" wx:if="{{item.demo_media}}">演示素材</view>
+          <view class="media-origin" wx:if="{{item.uploaded_role === 'guardian'}}">{{item.upload_source_label}}</view>
+        </view>
+        <view class="media-security media-security--{{item.security_status}}" wx:if="{{item.security_label}}">{{item.security_label}}</view>
+      </view>
+
+      <block wx:if="{{item.is_image}}">
+        <image
+          wx:if="{{item.preview_path}}"
+          class="inline-media-photo"
+          src="{{item.preview_path}}"
+          mode="aspectFit"
+          lazy-load="{{true}}"
+          data-group="{{group}}"
+          data-index="{{mediaIndex}}"
+          bindtap="previewInlineMedia"
+          binderror="inlineMediaError"
+        />
+        <view
+          class="inline-media-placeholder"
+          wx:elif="{{!item.can_view}}"
+          data-name="{{item.name}}"
+          data-kind="{{item.kind}}"
+          data-exam="{{item.exam_id}}"
+          data-student="{{item.student_id}}"
+          data-canview="{{item.can_view}}"
+          data-security="{{item.security_message}}"
+          bindtap="openMedia"
+        >{{item.security_message || '照片暂时不可查看'}}</view>
+        <view class="inline-media-placeholder" wx:elif="{{item.preview_loading}}">
+          <view class="inline-media-placeholder__title">正在加载照片</view>
+          <view class="inline-media-placeholder__hint">加载完成后会直接显示</view>
+        </view>
+        <view
+          class="inline-media-placeholder inline-media-placeholder--failed"
+          wx:else
+          data-group="{{group}}"
+          data-index="{{mediaIndex}}"
+          bindtap="retryInlineMedia"
+        >
+          <view class="inline-media-placeholder__title">照片加载失败</view>
+          <view class="inline-media-placeholder__hint">点击重新加载</view>
+        </view>
+      </block>
+
+      <view
+        class="inline-media-file"
+        wx:else
+        data-name="{{item.name}}"
+        data-kind="{{item.kind}}"
+        data-exam="{{item.exam_id}}"
+        data-student="{{item.student_id}}"
+        data-canview="{{item.can_view}}"
+        data-security="{{item.security_message}}"
+        bindtap="openMedia"
+      >
+        <view>
+          <view class="inline-media-file__title">PDF 文件</view>
+          <view class="inline-media-file__hint">点击打开查看内容</view>
+        </view>
+        <view class="inline-media-file__action">打开 ›</view>
+      </view>
+
+      <view class="inline-media-footer">
+        <view class="inline-media-tip" wx:if="{{item.is_image && item.preview_path}}">点击照片可放大查看</view>
+        <view class="inline-media-tip" wx:else></view>
+        <text
+          class="media-delete"
+          wx:if="{{showDelete && !item.demo_media}}"
+          data-name="{{item.name}}"
+          data-kind="{{item.kind}}"
+          data-exam="{{item.exam_id}}"
+          data-student="{{item.student_id}}"
+          catchtap="deleteMedia"
+        >删除</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<view class="page detail-page">
+  <block wx:if="{{loaded}}">
+    <view class="exam-header motion-enter">
+      <view class="exam-header__subject">{{exam.subject}}</view>
+      <view class="exam-header__name">{{exam.name}}</view>
+      <view class="exam-header__meta">{{exam.exam_date}} · 满分 {{exam.full_score}}</view>
+      <view class="exam-header__school">{{exam.school || '未设置学校'}} · {{exam.grade || '未设置年级'}}</view>
+    </view>
+
+    <block wx:if="{{isTeacher}}">
+      <view class="summary-row motion-enter">
+        <view class="summary-item">
+          <view class="summary-value">{{summary.expected_count}}</view>
+          <view class="summary-label">应考人数</view>
+        </view>
+        <view class="summary-item">
+          <view class="summary-value">{{summary.recorded_count}}</view>
+          <view class="summary-label">已录入</view>
+        </view>
+        <view class="summary-item">
+          <view class="summary-value">{{summary.absent_count}}</view>
+          <view class="summary-label">缺考</view>
+        </view>
+      </view>
+
+      <view class="archive-freeze-notice motion-enter" wx:if="{{exam.roster_frozen}}">
+        <view class="archive-freeze-notice__title">往年归档考试 · 名单已自动冻结</view>
+        <view class="archive-freeze-notice__desc">保留该场考试所有历史参考学生，不混入新学年新生；成绩、错题分析与试卷仍可正常查看和修改。</view>
+      </view>
+
+      <view class="teacher-tools card motion-enter">
+        <view>
+          <view class="teacher-tools__title">考试试卷</view>
+          <view class="teacher-tools__note">同一份学校试卷只需上传一次，所有学生共用；上传后会先做安全检查。</view>
+        </view>
+        <button class="secondary-btn teacher-tools__btn" data-kind="paper" bindtap="chooseUpload">上传试卷</button>
+      </view>
+
+      <view class="teacher-tools card motion-enter">
+        <view>
+          <view class="teacher-tools__title">文件安全复核</view>
+          <view class="teacher-tools__note">检测超时、PDF 或微信未绑定账号上传的文件，需要你在这里确认。</view>
+        </view>
+        <button class="primary-btn teacher-tools__btn" bindtap="openMediaReview">去复核</button>
+      </view>
+
+      <view class="media-card card motion-enter" wx:if="{{media.length}}">
+        <template is="inlineMediaList" data="{{media: media, group: 'media', showDelete: true}}" />
+      </view>
+
+      <view class="section-title">
+        <view class="section-title__main">学生成绩</view>
+        <view class="section-title__hint" bindtap="openBatchEntry">连续录入 · {{students.length}} 人 ›</view>
+      </view>
+
+      <view class="student-list card motion-enter">
+        <block wx:for="{{students}}" wx:key="id" wx:for-item="student" wx:for-index="studentIndex">
+          <view class="student-row" data-index="{{studentIndex}}" bindtap="toggleStudent">
+            <view class="student-avatar">{{student.initials}}</view>
+            <view class="student-info">
+              <view class="student-name">{{student.name}}</view>
+              <view class="student-class">{{student.classesText || '一对一'}}</view>
+            </view>
+            <view class="student-result">
+              <view class="student-score {{student.hasScore ? 'has-score' : ''}}">{{student.score_text}}</view>
+              <view class="student-status">{{student.status}}</view>
+            </view>
+            <view class="student-arrow {{activeStudentIndex === studentIndex ? 'student-arrow--open' : ''}}">⌄</view>
+          </view>
+          <view class="student-media accordion-enter" wx:if="{{activeStudentIndex === studentIndex}}">
+            <view class="student-media-actions">
+              <button class="primary-btn mini-btn" data-student="{{student.id}}" bindtap="openEdit">录入 / 修改成绩</button>
+              <button class="secondary-btn mini-btn" data-kind="sheet" data-student="{{student.id}}" bindtap="chooseUpload">上传答题卡</button>
+            </view>
+
+            <view class="student-sheets-toggle tap-feedback" data-index="{{studentIndex}}" bindtap="toggleStudentSheets" hover-class="tap-feedback--pressed">
+              <view>
+                <text class="student-sheets-toggle__title">答题卡</text>
+                <text class="student-sheets-toggle__count">{{student.media.length ? student.media.length + ' 张' : '暂无'}}</text>
+              </view>
+              <view class="student-sheets-toggle__action">
+                {{expandedSheetStudentIndex === studentIndex ? '收起' : '展开'}}
+                <text class="student-sheets-toggle__arrow {{expandedSheetStudentIndex === studentIndex ? 'student-sheets-toggle__arrow--open' : ''}}">⌄</text>
+              </view>
+            </view>
+
+            <view class="student-sheets-panel accordion-enter" wx:if="{{expandedSheetStudentIndex === studentIndex}}">
+              <view wx:if="{{student.media.length}}">
+                <template is="inlineMediaList" data="{{media: student.media, group: student.mediaGroup, showDelete: true}}" />
+              </view>
+              <view class="student-media-empty" wx:else>暂无答题卡，点击上方“上传答题卡”添加</view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="score-panel card motion-enter">
+        <view class="score-panel__body">
+          <view class="score-panel__main">
+            <view class="score-big" wx:if="{{exam.has_score}}">{{exam.score}}</view>
+            <view class="score-big score-big--empty" wx:else>{{exam.status}}</view>
+            <view class="score-full" wx:if="{{exam.has_score}}">/ {{exam.full_score}} 分</view>
+            <view class="score-status">{{exam.status}}</view>
+          </view>
+          <view class="score-rate-block" wx:if="{{exam.has_score}}">
+            <view class="score-rate-value">{{exam.score_rate}}%</view>
+            <view class="score-rate-label">得分率</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="teacher-tools card motion-enter" wx:if="{{isGuardian}}">
+        <view class="guardian-upload__content">
+          <view class="teacher-tools__title">补充答题卡</view>
+          <view class="teacher-tools__note">只能上传本次考试的 JPG 或 PNG 图片，最多还能上传 {{guardianRemainingSheets}} 张。</view>
+        </view>
+        <button class="primary-btn teacher-tools__btn" bindtap="chooseGuardianSheet">上传答题卡</button>
+      </view>
+
+      <view class="info-card card motion-enter">
+        <view class="info-row">
+          <text class="info-label">错题</text>
+          <text class="info-value">{{exam.wrong_qs || '—'}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">薄弱知识点</text>
+          <text class="info-value">{{exam.knowledge || '—'}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">主要错因</text>
+          <text class="info-value">{{exam.reasons || '—'}}</text>
+        </view>
+      </view>
+
+      <view class="section-title" wx:if="{{exam.note}}">
+        <view class="section-title__main">试卷分析</view>
+      </view>
+      <view class="analysis-card card motion-enter" wx:if="{{exam.note}}">
+        <text user-select>{{exam.note}}</text>
+      </view>
+
+      <view class="section-title" wx:if="{{media.length}}">
+        <view class="section-title__main">试卷与答题卡</view>
+      </view>
+      <view class="media-card card motion-enter" wx:if="{{media.length}}">
+        <template is="inlineMediaList" data="{{media: media, group: 'media', showDelete: false}}" />
+      </view>
+    </block>
+
+    <view class="upload-progress card motion-enter" wx:if="{{uploadQueue.length}}">
+      <view class="upload-progress__head">
+        <view>
+          <view class="upload-progress__title">本次上传 {{uploadQueue.length}} 个文件</view>
+          <view class="upload-progress__hint">逐张处理，失败项可以单独重试</view>
+        </view>
+        <view class="upload-progress__close" wx:if="{{!uploading}}" bindtap="closeUploadQueue">关闭</view>
+      </view>
+      <view class="upload-row" wx:for="{{uploadQueue}}" wx:key="id">
+        <view class="upload-row__main">
+          <view class="upload-row__name">{{item.name}}</view>
+          <view class="upload-row__status upload-row__status--{{item.status}}">
+            {{item.statusLabel}}<text wx:if="{{item.error}}"> · {{item.error}}</text>
+          </view>
+          <view class="upload-bar">
+            <view class="upload-bar__fill" style="transform: scaleX({{item.progressScale}});"></view>
+          </view>
+        </view>
+        <view class="upload-row__mark upload-row__mark--{{item.status}}">{{item.status === 'success' ? '完成' : item.status === 'failed' ? '失败' : item.progress + '%'}}</view>
+      </view>
+      <button
+        wx:if="{{!uploading && uploadQueue.length}}"
+        class="secondary-btn upload-retry"
+        bindtap="retryFailedUploads"
+      >只重试失败项</button>
+    </view>
+  </block>
+
+  <view class="empty card" wx:elif="{{error}}">{{error}}</view>
+  <view class="detail-skeleton skeleton-surface" wx:else>
+    <view class="card detail-skeleton__header">
+      <view class="skeleton-block detail-skeleton__tag"></view>
+      <view class="skeleton-block detail-skeleton__title"></view>
+      <view class="skeleton-block detail-skeleton__meta"></view>
+    </view>
+    <view class="card detail-skeleton__panel">
+      <view class="skeleton-block detail-skeleton__score"></view>
+      <view class="skeleton-block detail-skeleton__meta"></view>
+    </view>
+    <view class="card detail-skeleton__row"></view>
+    <view class="card detail-skeleton__row"></view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>

@@ -1,0 +1,482 @@
+<view class="page tab-page mine-page {{tabContentEntering ? 'motion-page-enter' : ''}}">
+  <!-- 老师端：流光个人名片 + 实时数据概览大卡 -->
+  <view class="hero-card motion-enter" wx:if="{{isTeacher}}">
+    <view class="hero-card__halo hero-card__halo--one"></view>
+    <view class="hero-card__halo hero-card__halo--two"></view>
+
+    <view class="hero-brand-bar">
+      <view class="hero-brand-kicker">ZHIFLOW · 知序教务</view>
+      <view class="hero-brand-dot"></view>
+    </view>
+
+    <view class="hero-card__top">
+      <view class="hero-avatar">
+        <image class="hero-avatar__img" src="/assets/icons/avatar-teacher.svg" mode="aspectFit"></image>
+      </view>
+      <view class="hero-main">
+        <view class="hero-name-row">
+          <view class="hero-name">{{displayTitle}}</view>
+          <view
+            class="hero-edit-pill"
+            wx:if="{{canChangeDisplayName}}"
+            bindtap="openRenamePanel"
+          >改称呼</view>
+        </view>
+        <view class="hero-sub">ZhiFlow 知序 · 主讲教师空间</view>
+      </view>
+      <view class="hero-share-btn tap-feedback" bindtap="openTeacherProfile" hover-class="tap-feedback--pressed">
+        <text>推荐名片 ›</text>
+      </view>
+    </view>
+
+    <view class="hero-stats">
+      <view class="hero-stat" data-url="/pages/targets/targets?tab=class" bindtap="openPage">
+        <view class="hero-stat__val">{{stats.classes}}</view>
+        <view class="hero-stat__lab">开设班级</view>
+      </view>
+      <view class="hero-stat-sep"></view>
+      <view class="hero-stat" data-url="/pages/targets/targets?tab=one" bindtap="openPage">
+        <view class="hero-stat__val">{{stats.oneToOnes}}</view>
+        <view class="hero-stat__lab">一对一</view>
+      </view>
+      <view class="hero-stat-sep"></view>
+      <view class="hero-stat" data-url="/pages/students/students" bindtap="openPage">
+        <view class="hero-stat__val">{{stats.students}}</view>
+        <view class="hero-stat__lab">在读学生</view>
+      </view>
+      <view class="hero-stat-sep"></view>
+      <view class="hero-stat" data-url="/pages/stats/stats" bindtap="openPage">
+        <view class="hero-stat__val">{{stats.monthLessons}}</view>
+        <view class="hero-stat__lab">本月完课</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 家长/学生端：成长学籍卡 -->
+  <view class="hero-card motion-enter" wx:else>
+    <view class="hero-card__halo hero-card__halo--one"></view>
+    <view class="hero-card__halo hero-card__halo--two"></view>
+
+    <view class="hero-brand-bar">
+      <view class="hero-brand-kicker">ZHIFLOW · 知序伴学</view>
+      <view class="hero-brand-dot"></view>
+    </view>
+
+    <view class="hero-card__top">
+      <view class="hero-avatar">
+        <image class="hero-avatar__img" src="/assets/icons/avatar-student.svg" mode="aspectFit"></image>
+      </view>
+      <view class="hero-main">
+        <view class="hero-name-row">
+          <view class="hero-name">{{displayTitle}}</view>
+          <view class="hero-role-tag">{{user.role_label || '家长端'}}</view>
+        </view>
+        <view class="hero-sub">
+          ZhiFlow 知序 · {{user.school || '已绑定学生档案'}}{{user.grade ? ' · ' + user.grade : ''}}
+        </view>
+      </view>
+      <view class="hero-share-btn tap-feedback" bindtap="switchIdentity" hover-class="tap-feedback--pressed">
+        <text>切换身份 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="demo-banner motion-enter" wx:if="{{isDemo}}">
+    体验模式：当前展示独立审核示例数据，仅供浏览体验。
+  </view>
+
+  <!-- 老师端直接内嵌快捷开班 + 核心教务网格（免二级跳转） -->
+  <block wx:if="{{isTeacher}}">
+    <view class="quick-bar card motion-enter">
+      <view class="quick-bar__head">
+        <view class="quick-bar__title">新学期快捷建档与开班</view>
+        <view class="quick-bar__hint">先按学校录学生 → 再建班勾选入班</view>
+      </view>
+      <view class="quick-bar__btns">
+        <button
+          class="primary-btn quick-bar__btn"
+          data-url="/pages/students/students?add=1"
+          bindtap="openPage"
+        >＋ 按学校批量录学生</button>
+        <button
+          class="secondary-btn quick-bar__btn"
+          data-url="/pages/target-edit/target-edit?type=class"
+          bindtap="openPage"
+        >＋ 新建班级并勾选</button>
+      </view>
+    </view>
+
+    <view class="section-title">
+      <view class="section-title__main">班级与学生档案</view>
+    </view>
+
+    <view class="bento-grid motion-enter">
+      <view
+        class="bento-card card tap-feedback"
+        data-url="/pages/targets/targets"
+        bindtap="openPage"
+        hover-class="tap-feedback--pressed"
+      >
+        <view class="bento-card__top">
+          <view class="menu-icon menu-icon--teal">
+            <image class="menu-icon__svg" src="/assets/icons/icon-class.svg" mode="aspectFit"></image>
+          </view>
+          <view class="bento-card__arrow">›</view>
+        </view>
+        <view class="bento-card__title">班级 · 一对一 · 地点</view>
+        <view class="bento-card__meta">{{stats.classes}} 个班级 · {{stats.oneToOnes}} 位一对一</view>
+      </view>
+
+      <view
+        class="bento-card card tap-feedback"
+        data-url="/pages/students/students"
+        bindtap="openPage"
+        hover-class="tap-feedback--pressed"
+      >
+        <view class="bento-card__top">
+          <view class="menu-icon menu-icon--blue">
+            <image class="menu-icon__svg" src="/assets/icons/icon-students.svg" mode="aspectFit"></image>
+          </view>
+          <view class="bento-card__arrow">›</view>
+        </view>
+        <view class="bento-card__title">全部学生名册</view>
+        <view class="bento-card__meta">共 {{stats.students}} 人 · 档案与分班</view>
+      </view>
+    </view>
+
+    <view class="section-title">
+      <view class="section-title__main">教务与账号工具</view>
+    </view>
+
+    <view class="menu-card card motion-enter">
+      <view class="menu-row tap-feedback" data-url="/pages/exams/exams" bindtap="openPage" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--violet">
+          <image class="menu-icon__svg" src="/assets/icons/icon-exam.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">考试与成绩管理</view>
+          <view class="menu-description">创建考试、设置分类与批量录分</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" data-url="/pages/stats/stats" bindtap="openPage" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--amber">
+          <image class="menu-icon__svg" src="/assets/icons/icon-stats.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">授课课时统计</view>
+          <view class="menu-description">按月汇总班课、一对一与各教室课时</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" data-url="/pages/accounts/accounts" bindtap="openPage" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--teal">
+          <image class="menu-icon__svg" src="/assets/icons/icon-bind.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">家长绑定与学生账号</view>
+          <view class="menu-description">生成家长微信绑定码，或管理学生登录密码</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" data-url="/pages/writer-settings/writer-settings" bindtap="openPage" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--teal">
+          <image class="menu-icon__svg" src="/assets/icons/icon-edit.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">接口与反馈模板配置</view>
+          <view class="menu-description">绑定个人撰写接口、自定义课堂反馈模板与课次变量</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" bindtap="openTeacherProfile" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--amber">
+          <image class="menu-icon__svg" src="/assets/icons/icon-card.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">我的推荐名片</view>
+          <view class="menu-description">分享只含老师公开资料的小程序名片，不含学生信息</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" bindtap="openRenamePanel" wx:if="{{canChangeDisplayName}}" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--blue">
+          <image class="menu-icon__svg" src="/assets/icons/icon-edit.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">修改显示姓名</view>
+          <view class="menu-description">显示在个人主页和首页问候，不修改登录账号</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" bindtap="openPassword" wx:if="{{!isDemo}}" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--slate">
+          <image class="menu-icon__svg" src="/assets/icons/icon-lock.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">修改登录密码</view>
+          <view class="menu-description">定期更换密码，保护学生成绩数据</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 家长端：精选报告横幅 + 任课老师课程显示管理 + 常用功能 -->
+  <block wx:else>
+    <view class="report-banner card motion-enter tap-feedback" bindtap="openSemesterReport" hover-class="tap-feedback--pressed">
+      <view class="menu-icon menu-icon--teal report-banner__icon">
+        <image class="menu-icon__svg" src="/assets/icons/icon-report.svg" mode="aspectFit"></image>
+      </view>
+      <view class="report-banner__main">
+        <view class="report-banner__kicker">GROWTH REPORT</view>
+        <view class="report-banner__title">学期学习报告</view>
+        <view class="report-banner__desc">一键生成成绩趋势、课时、薄弱点与老师点评长图</view>
+      </view>
+      <view class="report-banner__pill">查看报告 ›</view>
+    </view>
+
+    <view class="section-title" wx:if="{{guardianTeachers.length}}">
+      <view class="section-title__main">任课老师与课程显示</view>
+      <view class="section-title__hint">已自动汇总 {{guardianTeachers.length}} 位老师</view>
+    </view>
+
+    <view class="teacher-bind-card card motion-enter" wx:if="{{guardianTeachers.length}}">
+      <view
+        class="teacher-bind-row"
+        wx:for="{{guardianTeachers}}"
+        wx:key="key"
+      >
+        <view class="teacher-bind-badge {{item.hidden ? 'teacher-bind-badge--hidden' : ''}}">
+          {{item.initial}}
+        </view>
+        <view class="teacher-bind-main">
+          <view class="teacher-bind-name-line">
+            <text class="teacher-bind-name {{item.hidden ? 'teacher-bind-name--hidden' : ''}}">{{item.name}}</text>
+            <text class="teacher-bind-subject">{{item.subject}}</text>
+          </view>
+          <view class="teacher-bind-status">
+            {{item.hidden ? '已结课隐藏 · 不再显示该老师未上排课' : '在读显示中 · 课程、反馈与成绩自动合流'}}
+          </view>
+        </view>
+        <view
+          class="teacher-bind-toggle {{item.hidden ? 'teacher-bind-toggle--restore' : ''}}"
+          data-key="{{item.key}}"
+          data-name="{{item.name}}"
+          data-hidden="{{item.hidden}}"
+          bindtap="toggleTeacherVisibility"
+        >
+          {{item.hidden ? '恢复显示' : '结课隐藏'}}
+        </view>
+      </view>
+      <view class="teacher-bind-foot">
+        换老师或原老师忘记删课时，点“结课隐藏”即可在家长端屏蔽其待上课程，不影响老师后台数据与历史成绩。
+      </view>
+    </view>
+
+    <view class="section-title">
+      <view class="section-title__main">{{sectionLabel}}</view>
+    </view>
+
+    <view class="menu-card card motion-enter">
+      <view class="menu-row tap-feedback" bindtap="switchIdentity" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--blue">
+          <image class="menu-icon__svg" src="/assets/icons/icon-switch.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">切换孩子 / 老师</view>
+          <view class="menu-description">一个微信绑定多个孩子或老师时，在这里快速切换</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" data-url="/pages/writer-settings/writer-settings" bindtap="openPage" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--teal">
+          <image class="menu-icon__svg" src="/assets/icons/icon-edit.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">接口与反馈模板配置</view>
+          <view class="menu-description">绑定个人撰写接口、自定义课堂反馈模板与课次变量</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" bindtap="openTeacherProfile" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--amber">
+          <image class="menu-icon__svg" src="/assets/icons/icon-card.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">推荐老师给朋友</view>
+          <view class="menu-description">分享老师公开名片，不包含孩子姓名、成绩或课堂内容</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-row tap-feedback" bindtap="openPassword" wx:if="{{!isDemo}}" hover-class="tap-feedback--pressed">
+        <view class="menu-icon menu-icon--slate">
+          <image class="menu-icon__svg" src="/assets/icons/icon-lock.svg" mode="aspectFit"></image>
+        </view>
+        <view class="menu-body">
+          <view class="menu-title">修改登录密码</view>
+          <view class="menu-description">账号由老师创建，密码可自行修改</view>
+        </view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="section-title">
+    <view class="section-title__main">使用帮助与安全</view>
+  </view>
+
+  <view class="menu-card card motion-enter">
+    <view class="menu-row menu-row--compact" bindtap="openGuideSheet">
+      <view class="menu-body">
+        <view class="menu-title">30 秒快速上手指南</view>
+      </view>
+      <view class="menu-right-hint menu-right-hint--brand">查看图解 ›</view>
+    </view>
+    <view class="menu-row menu-row--compact" bindtap="openAgreement">
+      <view class="menu-body">
+        <view class="menu-title">用户服务协议</view>
+      </view>
+      <view class="menu-right-hint">查看 ›</view>
+    </view>
+    <view class="menu-row menu-row--compact" bindtap="openPrivacy">
+      <view class="menu-body">
+        <view class="menu-title">隐私保护政策</view>
+      </view>
+      <view class="menu-right-hint">查看 ›</view>
+    </view>
+  </view>
+
+  <view class="security-footnote">
+    课程、成绩与档案由任课老师维护，仅限老师与绑定家长本人查看。
+  </view>
+
+  <view class="menu-card card motion-enter" wx:if="{{savedSwitchAccounts.length}}">
+    <view
+      class="menu-row menu-row--compact"
+      wx:for="{{savedSwitchAccounts}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="switchSavedAccount"
+    >
+      <view class="menu-body">
+        <view class="menu-title">切换到 {{item.username}}</view>
+      </view>
+      <view class="menu-right-hint menu-right-hint--brand">{{item.role_label || '账号'}} ›</view>
+    </view>
+  </view>
+
+  <button class="logout-btn" bindtap="logout">退出当前账号</button>
+  <view class="version">ZhiFlow 知序 · v1.5.27</view>
+  <view class="safe-bottom"></view>
+
+  <view class="switch-mask sheet-mask-enter" wx:if="{{showSwitchPanel}}" bindtap="closeSwitchPanel">
+    <view class="switch-sheet sheet-panel-enter" catchtap="noop">
+      <view class="switch-sheet-title">选择要查看的身份</view>
+      <view class="switch-sheet-caption">切换后，课程和成绩会同步切换。</view>
+      <button
+        class="switch-choice"
+        wx:for="{{switchChoices}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        disabled="{{switching}}"
+        bindtap="selectIdentity"
+      >
+        <view class="switch-choice-title">{{item.title}}</view>
+        <view class="switch-choice-subtitle">{{item.subtitle || '账号'}}</view>
+        <text class="switch-choice-arrow">›</text>
+      </button>
+      <button class="switch-cancel" bindtap="closeSwitchPanel">取消</button>
+    </view>
+  </view>
+
+  <view class="switch-mask sheet-mask-enter" wx:if="{{showRenamePanel}}" bindtap="closeRenamePanel">
+    <view class="rename-sheet sheet-panel-enter" catchtap="noop">
+      <view class="switch-sheet-title">修改显示姓名</view>
+      <view class="switch-sheet-caption">可以随时修改，只影响个人主页和首页显示的称呼，不会修改登录账号。</view>
+      <input
+        class="rename-input"
+        value="{{displayNameDraft}}"
+        maxlength="20"
+        focus="{{showRenamePanel}}"
+        placeholder="例如：林老师"
+        placeholder-class="form-placeholder"
+        bindinput="onDisplayNameInput"
+      />
+      <button
+        class="primary-btn rename-save"
+        loading="{{renaming}}"
+        disabled="{{renaming}}"
+        bindtap="saveDisplayName"
+      >保存姓名</button>
+      <button class="switch-cancel" disabled="{{renaming}}" bindtap="closeRenamePanel">取消</button>
+    </view>
+  </view>
+
+  <view class="switch-mask sheet-mask-enter" wx:if="{{showGuideSheet}}" bindtap="closeGuideSheet">
+    <view class="switch-sheet sheet-panel-enter" catchtap="noop">
+      <view class="switch-sheet-title">{{isTeacher ? 'ZhiFlow 知序 · 老师 3 步上手' : 'ZhiFlow 知序 · 家长伴学指南'}}</view>
+      <view class="switch-sheet-caption">无需复杂配置，按以下 3 步即可轻松用起来：</view>
+
+      <block wx:if="{{isTeacher}}">
+        <view class="guide-sheet-step">
+          <view class="guide-sheet-num">1</view>
+          <view class="guide-sheet-body">
+            <view class="guide-sheet-head">先按学校与年级批量录学生</view>
+            <view class="guide-sheet-desc">点“按学校批量录学生”，点选学校与年级后粘贴名单（学生年级每年 9 月自动升一级，初三/高三各自封顶，考试自动按学校归类）。</view>
+          </view>
+        </view>
+        <view class="guide-sheet-step">
+          <view class="guide-sheet-num">2</view>
+          <view class="guide-sheet-body">
+            <view class="guide-sheet-head">新建班级并直接勾选学生入班</view>
+            <view class="guide-sheet-desc">在新建班级页直接打勾已有学生入班；排课消课后可一键插入日常点评模板发给家长。</view>
+          </view>
+        </view>
+        <view class="guide-sheet-step">
+          <view class="guide-sheet-num">3</view>
+          <view class="guide-sheet-body">
+            <view class="guide-sheet-head">免填密码一键生成家长绑定码</view>
+            <view class="guide-sheet-desc">在“家长绑定与学生账号”选择学生，一键生成 6 位绑定码并转发卡片给家长，家长点开即可绑定。</view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="guide-sheet-step">
+          <view class="guide-sheet-num">1</view>
+          <view class="guide-sheet-body">
+            <view class="guide-sheet-head">多位老师课表与反馈自动合流</view>
+            <view class="guide-sheet-desc">同一个孩子绑定多位老师后，无需来回切换账号，首页和课程页自动合并展示所有课程与课后反馈。</view>
+          </view>
+        </view>
+        <view class="guide-sheet-step">
+          <view class="guide-sheet-num">2</view>
+          <view class="guide-sheet-body">
+            <view class="guide-sheet-head">换老师或结课可一键隐藏旧课</view>
+            <view class="guide-sheet-desc">如果原老师忘记删课，在本页“任课老师与课程显示”点一下“结课隐藏”，即可屏蔽其未上课程。</view>
+          </view>
+        </view>
+        <view class="guide-sheet-step">
+          <view class="guide-sheet-num">3</view>
+          <view class="guide-sheet-body">
+            <view class="guide-sheet-head">按住折线滑动查看每次考试分析</view>
+            <view class="guide-sheet-desc">在成绩页按住趋势图左右滑动可看历次得分率，点击单次考试可查看错题、试卷与答题卡照片。</view>
+          </view>
+        </view>
+      </block>
+
+      <button class="primary-btn rename-save" bindtap="restoreHomeGuide">在首页恢复显示上手卡片</button>
+      <button class="switch-cancel" bindtap="closeGuideSheet">我知道了</button>
+    </view>
+  </view>
+</view>

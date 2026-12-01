@@ -1,0 +1,62 @@
+<view class="page">
+  <view class="page-heading">
+    <view class="page-kicker">LESSON HOURS</view>
+    <view class="page-title">{{student.name}}</view>
+    <view class="page-subtitle">初始购买、续费、调整和已上课时统一记录在这里。</view>
+  </view>
+
+  <view class="form-card card">
+    <view class="form-group">
+      <view class="form-label">初始购买课时</view>
+      <view class="inline-input-row">
+        <input class="form-input" type="digit" value="{{initialHours}}" bindinput="onInitialInput" />
+        <button class="secondary-btn compact-btn" loading="{{savingInitial}}" bindtap="saveInitial">修改</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">新增课时变动</view>
+  </view>
+  <view class="form-card card">
+    <view class="form-group">
+      <view class="form-label">变动类型</view>
+      <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{typeIndex}}" bindchange="onTypeChange">
+        <view class="form-picker">{{selectedTypeLabel}} <text class="picker-arrow">›</text></view>
+      </picker>
+    </view>
+    <view class="form-grid">
+      <view class="form-group">
+        <view class="form-label">课时数量</view>
+        <input class="form-input" type="digit" value="{{form.hours_delta}}" placeholder="调整可填负数" placeholder-class="form-placeholder" data-field="hours_delta" bindinput="onInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">发生日期</view>
+        <picker mode="date" value="{{form.occurred_at}}" bindchange="chooseDate">
+          <view class="form-picker">{{form.occurred_at}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">备注</view>
+      <textarea class="form-textarea" value="{{form.note}}" placeholder="课时调整时必须填写原因" placeholder-class="form-placeholder" data-field="note" bindinput="onInput" />
+    </view>
+    <button class="primary-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="saveChange">保存课时变动</button>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">流水记录</view>
+    <view class="section-title__hint">{{items.length}} 条</view>
+  </view>
+  <view class="list-card card" wx:if="{{items.length}}">
+    <view class="list-row" wx:for="{{items}}" wx:key="index">
+      <view class="hours-badge {{item.hours < 0 ? 'hours-out' : 'hours-in'}}">{{item.hours > 0 ? '+' : ''}}{{item.hours}}</view>
+      <view class="list-main">
+        <view class="list-title">{{item.type}}</view>
+        <view class="list-meta">{{item.date || '—'}} · {{item.note || '无备注'}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="empty card" wx:else>还没有课时记录</view>
+  <view class="safe-bottom"></view>
+</view>

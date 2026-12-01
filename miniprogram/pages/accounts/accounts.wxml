@@ -1,0 +1,110 @@
+<view class="page accounts-page">
+  <view class="page-heading motion-enter">
+    <view class="page-kicker">GUARDIAN BINDING & ACCOUNTS</view>
+    <view class="page-title">家长绑定与学生账号</view>
+    <view class="page-subtitle">选择学生即可一键生成家长微信绑定码，转发卡片或复制话术发给家长即可完成绑定。</view>
+  </view>
+
+  <!-- 一键生成家长微信绑定码主卡 -->
+  <view class="invite-hero card motion-enter">
+    <view class="invite-hero__badge">推荐 · 免手填账号密码</view>
+    <view class="invite-hero__title">一键生成家长微信绑定码</view>
+    <view class="invite-hero__desc">无需手动设置英文账号和密码，系统自动配置并生成 6 位专属绑定码。</view>
+
+    <view class="form-group invite-hero__picker-group">
+      <view class="form-label">选择要绑定家长的学生</view>
+      <picker
+        mode="selector"
+        range="{{allStudents}}"
+        range-key="pickerLabel"
+        value="{{inviteStudentIndex}}"
+        bindchange="onInviteStudentChange"
+      >
+        <view class="form-picker invite-picker">
+          <text>{{selectedInviteStudentLabel}}</text>
+          <text class="invite-picker__arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <button
+      class="primary-btn"
+      loading="{{inviteLoading}}"
+      disabled="{{inviteLoading || !allStudents.length}}"
+      bindtap="quickGenerateInvite"
+    >{{inviteLoading ? '正在生成绑定码…' : '一键生成家长微信绑定码'}}</button>
+
+    <!-- 生成后的绑定码与转发面板 -->
+    <view class="invite-result accordion-enter" wx:if="{{activeInvite.code}}">
+      <view class="invite-result__top">
+        <view class="invite-result__student">{{activeInvite.studentName}} 的专属家长绑定码</view>
+        <view class="invite-result__code">{{activeInvite.code}}</view>
+        <view class="invite-result__expire">有效期至：{{activeInvite.expiresAt}} · 家长点开下方转发卡片自动填入</view>
+      </view>
+      <view class="invite-result__actions">
+        <button class="primary-btn invite-action-btn" open-type="share">转发绑定卡片给家长</button>
+        <button class="secondary-btn invite-action-btn" bindtap="copyInviteMessage">复制微信通知话术</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 折叠：手动设置学生账号密码 -->
+  <view class="manual-toggle card motion-enter" bindtap="toggleManualForm">
+    <view>
+      <view class="manual-toggle__title">手动设置账号密码开户（选填）</view>
+      <view class="manual-toggle__sub">如需让学生通过“账号 + 密码”方式登录，可点此创建</view>
+    </view>
+    <view class="manual-toggle__arrow {{showManualForm ? 'manual-toggle__arrow--open' : ''}}">⌄</view>
+  </view>
+
+  <view class="form-card card accordion-enter" wx:if="{{showManualForm}}">
+    <view class="form-group">
+      <view class="form-label">绑定未开户学生</view>
+      <picker mode="selector" range="{{availableStudents}}" range-key="name" value="{{studentIndex}}" bindchange="onStudentChange">
+        <view class="form-picker">{{selectedStudentLabel}}</view>
+      </picker>
+    </view>
+    <view class="form-grid">
+      <view class="form-group">
+        <view class="form-label">登录账号</view>
+        <input class="form-input" value="{{username}}" placeholder="英文或数字，至少 3 位" placeholder-class="form-placeholder" data-field="username" bindinput="onInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">初始密码</view>
+        <input class="form-input" password value="{{password}}" placeholder="至少 8 位" placeholder-class="form-placeholder" data-field="password" bindinput="onInput" />
+      </view>
+    </view>
+    <button class="primary-btn" loading="{{creating}}" disabled="{{creating || !availableStudents.length}}" bindtap="createAccount">创建学生账号</button>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">已开通账号的学生</view>
+    <view class="section-title__hint">{{items.length}} 个</view>
+  </view>
+
+  <view class="account-card card motion-enter" wx:for="{{items}}" wx:key="id">
+    <view class="account-head">
+      <view>
+        <view class="account-name">{{item.student_name || item.username}}</view>
+        <view class="account-meta">账号 {{item.username}} · {{item.role_label}}</view>
+      </view>
+      <view class="account-state {{item.active ? 'account-active' : 'account-disabled'}}">{{item.active ? '启用中' : '已停用'}}</view>
+    </view>
+    <view class="account-time" wx:if="{{item.last_login}}">最近登录：{{item.last_login}}</view>
+    <view class="inline-actions" wx:if="{{item.role === 'student'}}">
+      <button
+        wx:if="{{item.student_id}}"
+        class="primary-btn account-invite-btn"
+        data-student-id="{{item.student_id}}"
+        data-student-name="{{item.student_name || item.username}}"
+        bindtap="generateInviteForAccount"
+      >生成绑定码</button>
+      <button class="secondary-btn" data-id="{{item.id}}" data-username="{{item.username}}" bindtap="resetPassword">重置密码</button>
+      <button class="secondary-btn" data-id="{{item.id}}" data-username="{{item.username}}" data-active="{{item.active}}" bindtap="toggleActive">{{item.active ? '停用' : '启用'}}</button>
+      <button class="danger-btn" data-id="{{item.id}}" data-username="{{item.username}}" bindtap="deleteAccount">删除</button>
+    </view>
+  </view>
+  <view class="empty card" wx:if="{{!loading && !items.length}}">还没有已开通的账号，可在上方选择学生一键生成绑定码</view>
+  <view class="empty card" wx:if="{{loading}}">正在加载…</view>
+  <view class="safe-bottom"></view>
+</view>

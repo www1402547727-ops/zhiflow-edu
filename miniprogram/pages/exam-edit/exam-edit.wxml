@@ -1,0 +1,60 @@
+<view class="page">
+  <view class="page-heading">
+    <view class="page-kicker">EXAM</view>
+    <view class="page-title">{{isNew ? '新建考试' : '编辑考试'}}</view>
+    <view class="page-subtitle">学校 + 年级 + 科目决定哪些学生可以录入成绩。</view>
+  </view>
+
+  <view class="form-card card" wx:if="{{!loading}}">
+    <view class="exam-name-card">
+      <view class="exam-name-card__label">{{isNew ? '考试名称自动生成' : '原考试名称保持不变'}}</view>
+      <view class="exam-name-card__value {{generatedNamePreview || form.name ? '' : 'exam-name-card__value--empty'}}">
+        {{isNew ? (generatedNamePreview || '填写学校、年级和科目后自动生成') : form.name}}
+      </view>
+    </view>
+    <view class="form-grid">
+      <view class="form-group">
+        <view class="form-label">考试日期</view>
+        <picker mode="date" value="{{form.exam_date}}" bindchange="chooseDate">
+          <view class="form-picker">{{form.exam_date}}</view>
+        </picker>
+      </view>
+      <view class="form-group">
+        <view class="form-label">科目</view>
+        <input class="form-input" value="{{form.subject}}" placeholder="例如 数学" placeholder-class="form-placeholder" data-field="subject" bindinput="onInput" />
+      </view>
+    </view>
+    <view class="form-grid">
+      <view class="form-group">
+        <view class="form-label">满分</view>
+        <input class="form-input" type="digit" value="{{form.full_score}}" data-field="full_score" bindinput="onInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">考试分类</view>
+        <picker mode="selector" range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="chooseCategory">
+          <view class="form-picker">{{categoryLabel}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="form-grid">
+      <view class="form-group">
+        <view class="form-label">学校</view>
+        <input class="form-input" value="{{form.school}}" placeholder="学生所在学校" placeholder-class="form-placeholder" data-field="school" bindinput="onInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">年级</view>
+        <input class="form-input" value="{{form.grade}}" placeholder="例如 初三" placeholder-class="form-placeholder" data-field="grade" bindinput="onInput" />
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">关联班级（可选）</view>
+      <picker mode="selector" range="{{classes}}" range-key="name" value="{{classIndex}}" bindchange="chooseClass">
+        <view class="form-picker">{{classLabel}}</view>
+      </picker>
+      <view class="form-help">不关联班级时，系统按「学校 + 年级 + 在修科目」自动匹配对应学生，含班课与一对一。</view>
+    </view>
+    <button class="primary-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存考试</button>
+  </view>
+  <view class="empty card" wx:else>正在加载…</view>
+  <view class="safe-bottom"></view>
+</view>

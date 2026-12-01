@@ -1,0 +1,87 @@
+<view class="page stats-page">
+  <view class="page-heading">
+    <view class="page-kicker">TEACHING SUMMARY</view>
+    <view class="page-title">授课统计</view>
+    <view class="page-subtitle">按地点分开看班课和一对一，结算只做记录，不计算工资。</view>
+  </view>
+
+  <picker mode="date" fields="month" value="{{month}}" bindchange="chooseMonth">
+    <view class="month-picker card">
+      <view>
+        <view class="month-label">统计月份</view>
+        <view class="month-value">{{month}}</view>
+      </view>
+      <view class="list-arrow">›</view>
+    </view>
+  </picker>
+
+  <view class="metric-grid">
+    <view class="metric-card card">
+      <view class="metric-value">{{metrics.total_lessons}}</view>
+      <view class="metric-label">总完成课时</view>
+    </view>
+    <view class="metric-card card">
+      <view class="metric-value">{{metrics.class_completed}}</view>
+      <view class="metric-label">班课课时</view>
+    </view>
+    <view class="metric-card card">
+      <view class="metric-value">{{metrics.one_used}}</view>
+      <view class="metric-label">一对一已用</view>
+    </view>
+    <view class="metric-card card">
+      <view class="metric-value">{{metrics.remaining_hours}}</view>
+      <view class="metric-label">一对一剩余</view>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">按地点结算</view>
+  </view>
+  <view class="location-card card" wx:for="{{locations}}" wx:key="location_id">
+    <view class="location-head">
+      <view>
+        <view class="location-name">{{item.location_name}}</view>
+        <view class="location-meta">班课 {{item.class_count}} 节 · 一对一 {{item.one_count}} 节</view>
+      </view>
+      <view class="settle-pill {{item.settlement_status === '已结算' ? 'settle-done' : item.settlement_status === '结算后有变动' ? 'settle-changed' : 'settle-pending'}}">{{item.settlement_status}}</view>
+    </view>
+    <view class="settle-time" wx:if="{{item.settled_at}}">结算时间：{{item.settled_at}}</view>
+    <view class="settle-time" wx:if="{{item.settlement_status === '结算后有变动'}}">
+      新增加：班课 {{item.class_delta}} 节，一对一 {{item.one_delta}} 节
+    </view>
+    <view class="inline-actions">
+      <button class="secondary-btn" wx:if="{{item.location_id !== 0}}" data-index="{{index}}" loading="{{working}}" bindtap="settle">{{item.settled_at ? '更新结算' : '确认结算'}}</button>
+      <button class="danger-btn" wx:if="{{item.settled_at}}" data-index="{{index}}" loading="{{working}}" bindtap="undoSettle">撤销</button>
+    </view>
+  </view>
+  <view class="empty card" wx:if="{{!locations.length}}">这个月还没有已完成课时</view>
+
+  <view class="section-title">
+    <view class="section-title__main">地点明细</view>
+  </view>
+  <view class="list-card card" wx:if="{{details.length}}">
+    <view class="list-row" wx:for="{{details}}" wx:key="index">
+      <view class="detail-count">{{item.lessons}}</view>
+      <view class="list-main">
+        <view class="list-title">{{item.target_name}}</view>
+        <view class="list-meta">{{item.location_name}} · {{item.kind}} · {{item.subject || '未填科目'}}</view>
+      </view>
+    </view>
+  </view>
+  <view class="empty card" wx:else>暂无地点明细</view>
+
+  <view class="section-title">
+    <view class="section-title__main">一对一课时</view>
+  </view>
+  <view class="list-card card" wx:if="{{oneToOnes.length}}">
+    <view class="list-row" wx:for="{{oneToOnes}}" wx:key="id">
+      <view class="list-main">
+        <view class="list-title">{{item.name}}</view>
+        <view class="list-meta">{{item.subject || '未填科目'}} · 已用 {{item.used}} 节</view>
+      </view>
+      <view class="list-value">{{item.billing_mode === '按次' ? '按次结算' : (item.remain < 0 ? item.remain + ' 节' : '剩 ' + item.remain)}}</view>
+    </view>
+  </view>
+  <view class="empty card" wx:else>还没有一对一学生</view>
+  <view class="safe-bottom"></view>
+</view>

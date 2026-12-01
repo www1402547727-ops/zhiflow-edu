@@ -1,0 +1,5 @@
+@import "../agreement/agreement.wxss";
+
+.privacy-contact {
+  margin-top: 24rpx;
+}

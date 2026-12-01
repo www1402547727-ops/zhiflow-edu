@@ -1,0 +1,71 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/agreement/agreement",
+    "pages/privacy/privacy",
+    "pages/apply/apply",
+    "pages/home/home",
+    "pages/courses/courses",
+    "pages/course-edit/course-edit",
+    "pages/feedback-edit/feedback-edit",
+    "pages/feedback-detail/feedback-detail",
+    "pages/grades/grades",
+    "pages/grade-detail/grade-detail",
+    "pages/media-review/media-review",
+    "pages/grade-entry/grade-entry",
+    "pages/grade-batch/grade-batch",
+    "pages/manage/manage",
+    "pages/students/students",
+    "pages/student-edit/student-edit",
+    "pages/student-detail/student-detail",
+    "pages/semester-report/semester-report",
+    "pages/targets/targets",
+    "pages/target-edit/target-edit",
+    "pages/class-members/class-members",
+    "pages/hours/hours",
+    "pages/stats/stats",
+    "pages/exams/exams",
+    "pages/exam-edit/exam-edit",
+    "pages/accounts/accounts",
+    "pages/password/password",
+    "pages/mine/mine",
+    "pages/writer-settings/writer-settings",
+    "pages/teacher-profile/teacher-profile",
+    "pages/admin-teachers/admin-teachers"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f6f7f4",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "ZhiFlow 知序",
+    "backgroundColor": "#f6f7f4",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8b9892",
+    "selectedColor": "#0f6b58",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/courses/courses",
+        "text": "课程"
+      },
+      {
+        "pagePath": "pages/grades/grades",
+        "text": "成绩"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

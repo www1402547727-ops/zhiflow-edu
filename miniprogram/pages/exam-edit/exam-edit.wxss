@@ -1,0 +1,33 @@
+.exam-name-card {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-button);
+  background: var(--green-50);
+}
+
+.exam-name-card__label {
+  color: var(--brand);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.exam-name-card__value {
+  margin-top: var(--space-2);
+  color: var(--brand-ink);
+  font-size: 28rpx;
+  font-weight: 750;
+  line-height: 1.55;
+  word-break: break-all;
+}
+
+.exam-name-card__value--empty {
+  color: var(--subtle);
+  font-weight: 500;
+}
+
+.form-help {
+  margin-top: 9rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+  line-height: 1.5;
+}

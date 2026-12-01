@@ -1,0 +1,199 @@
+<view class="page target-edit-page">
+  <view class="page-heading motion-enter">
+    <view class="page-kicker">TEACHING TARGET</view>
+    <view class="page-title">{{type === 'class' ? (isNew ? '新建班级' : '编辑班级') : type === 'one' ? (isNew ? '新增一对一学生' : '编辑一对一信息') : '授课地点'}}</view>
+    <view class="page-subtitle">
+      {{type === 'class' ? '新学生统一在「学生名册」建档（自带学校与年级），建班时直接从名册勾选入班即可。' : type === 'one' ? '直接从学生名册点选已建档学生（自动带出学校与年级），或同步维护学生所在学校。' : '名称、科目和课时会同步用于课程安排与统计。'}}
+    </view>
+  </view>
+
+  <view class="form-card card motion-enter" wx:if="{{!loading}}">
+    <!-- 新增一对一时：优先从已建档的学生名册点选学生 -->
+    <view class="existing-roster-box" wx:if="{{type === 'one' && isNew}}">
+      <view class="existing-roster-head">
+        <view>
+          <view class="batch-roster-title">1. 从学生名册选择学生</view>
+          <view class="batch-roster-sub">新学生请统一在「学生名册」建档（可一次录完学校、年级并直接设为一对一）</view>
+        </view>
+        <view class="go-add-stu-pill" bindtap="goAddOneStudent">＋ 去学生名册建档 ›</view>
+      </view>
+
+      <input
+        wx:if="{{existingStudents.length > 4}}"
+        class="form-input roster-search-input"
+        value="{{oneStudentSearch}}"
+        placeholder="搜索已建档学生姓名或学校"
+        placeholder-class="form-placeholder"
+        bindinput="onOneStudentSearch"
+      />
+
+      <view class="existing-stu-list" wx:if="{{filteredOneStudents.length}}">
+        <view
+          class="existing-stu-row existing-stu-row--selectable {{selectedOneStudentId === item.id ? 'existing-stu-row--active' : ''}}"
+          wx:for="{{filteredOneStudents}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="pickOneStudent"
+        >
+          <view class="one-pick-radio {{selectedOneStudentId === item.id ? 'one-pick-radio--checked' : ''}}">
+            <text wx:if="{{selectedOneStudentId === item.id}}">✓</text>
+          </view>
+          <view class="existing-stu-main">
+            <view class="existing-stu-name">{{item.name}}</view>
+            <view class="existing-stu-meta">{{item.school || '未填学校'}} · {{item.grade || '未填年级'}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="existing-stu-empty" wx:else>
+        名册中还没有可选学生，请点击右上角“＋ 去学生名册建档”一次性录入学生与学校。
+      </view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">{{type === 'location' ? '地点名称' : type === 'class' ? '班级名称' : '学生姓名'}}</view>
+      <input
+        class="form-input"
+        value="{{form.name}}"
+        placeholder="{{type === 'class' ? '例如：初三数学周六提高班' : type === 'one' ? '点选上方名册学生自动带出，也可手填' : '例如：海淀校区 302 教室'}}"
+        placeholder-class="form-placeholder"
+        data-field="name"
+        bindinput="onInput"
+      />
+    </view>
+
+    <view class="form-group" wx:if="{{type === 'one'}}">
+      <view class="form-label">所在学校（同步至学生档案，方便按学校统计考试成绩）</view>
+      <input
+        class="form-input"
+        value="{{form.school}}"
+        placeholder="例如：十一学校"
+        placeholder-class="form-placeholder"
+        data-field="school"
+        bindinput="onInput"
+      />
+      <view class="quick-chips" wx:if="{{schoolChips.length}}">
+        <view
+          class="quick-chip {{form.school === item ? 'quick-chip--active' : ''}}"
+          wx:for="{{schoolChips}}"
+          wx:key="*this"
+          data-field="school"
+          data-value="{{item}}"
+          bindtap="pickQuickField"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <block wx:if="{{type !== 'location'}}">
+      <view class="form-group">
+        <view class="form-label">年级（每年 9 月自动升一级，初三/高三各自封顶）</view>
+        <input class="form-input" value="{{form.grade}}" placeholder="例如 初三" placeholder-class="form-placeholder" data-field="grade" bindinput="onInput" />
+        <view class="quick-chips">
+          <view
+            class="quick-chip {{form.grade === item ? 'quick-chip--active' : ''}}"
+            wx:for="{{quickGrades}}"
+            wx:key="*this"
+            data-field="grade"
+            data-value="{{item}}"
+            bindtap="pickQuickField"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">科目（可点选或手填）</view>
+        <input class="form-input" value="{{form.subject}}" placeholder="例如 数学" placeholder-class="form-placeholder" data-field="subject" bindinput="onInput" />
+        <view class="quick-chips">
+          <view
+            class="quick-chip {{form.subject === item ? 'quick-chip--active' : ''}}"
+            wx:for="{{quickSubjects}}"
+            wx:key="*this"
+            data-field="subject"
+            data-value="{{item}}"
+            bindtap="pickQuickField"
+          >{{item}}</view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{type === 'class'}}">
+      <!-- 勾选已有学生入班（唯一建档入口在学生名册） -->
+      <view class="existing-roster-box">
+        <view class="existing-roster-head">
+          <view>
+            <view class="batch-roster-title">从学生名册勾选本班学生（已选 {{selectedStudentIds.length}} 人）</view>
+            <view class="batch-roster-sub">新学生请统一在「学生名册」建档（自带学校与年级），此处直接勾选入班</view>
+          </view>
+          <view class="go-add-stu-pill" bindtap="goBatchAddStudents">＋ 去学生名册录新学生 ›</view>
+        </view>
+
+        <checkbox-group bindchange="onExistingStudentsChange" wx:if="{{existingStudents.length}}">
+          <view class="existing-stu-list">
+            <label class="existing-stu-row" wx:for="{{existingStudents}}" wx:key="id">
+              <checkbox value="{{item.id}}" checked="{{item.checked}}" color="#0f6b58" />
+              <view class="existing-stu-main">
+                <view class="existing-stu-name">{{item.name}}</view>
+                <view class="existing-stu-meta">{{item.school || '未填学校'}} · {{item.grade || '未填年级'}}</view>
+              </view>
+            </label>
+          </view>
+        </checkbox-group>
+        <view class="existing-stu-empty" wx:else>
+          还没有学生档案，请点击右上角“＋ 去学生名册录新学生”统一建档后再回来勾选。
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{type === 'one'}}">
+      <view class="form-group">
+        <view class="form-label">计费方式</view>
+        <view class="filter-row">
+          <view
+            class="filter-chip {{form.billing_mode === '课时包' ? 'filter-chip-active' : ''}}"
+            data-value="课时包"
+            bindtap="chooseBillingMode"
+          >课时包</view>
+          <view
+            class="filter-chip {{form.billing_mode === '按次' ? 'filter-chip-active' : ''}}"
+            data-value="按次"
+            bindtap="chooseBillingMode"
+          >一节一付（按次）</view>
+        </view>
+        <view class="form-help">
+          {{form.billing_mode === '课时包' ? '确认上课后从已购课时中扣减。' : '确认上课后生成一笔待收款，单节价格在学生详情中设置。'}}
+        </view>
+      </view>
+      <view class="form-group" wx:if="{{form.billing_mode === '课时包'}}">
+        <view class="form-label">初始购买课时</view>
+        <input class="form-input" type="digit" value="{{form.total_hours}}" data-field="total_hours" bindinput="onInput" />
+        <view class="form-help">续费和调整请保存后进入“课时记录”操作。</view>
+      </view>
+      <view class="form-group">
+        <view class="form-label">联系电话（选填）</view>
+        <input class="form-input" value="{{form.contact}}" placeholder="家长手机号或备注" placeholder-class="form-placeholder" data-field="contact" bindinput="onInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">状态</view>
+        <view class="filter-row">
+          <view class="filter-chip {{form.status === '在读' ? 'filter-chip-active' : ''}}" data-value="在读" bindtap="chooseStatus">在读</view>
+          <view class="filter-chip {{form.status === '停课' ? 'filter-chip-active' : ''}}" data-value="停课" bindtap="chooseStatus">停课</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="form-group" wx:if="{{type === 'location'}}">
+      <view class="form-label">是否启用</view>
+      <switch checked="{{form.active}}" color="#0f6b58" bindchange="onActiveChange" />
+      <view class="form-help">有关联课程的地点建议停用，不建议删除。</view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">备注（选填）</view>
+      <textarea class="form-textarea" value="{{form.note}}" placeholder="选填备注信息" placeholder-class="form-placeholder" data-field="note" bindinput="onInput" />
+    </view>
+    <button class="primary-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="save">
+      {{type === 'class' ? '保存班级与学生名单' : '保存'}}
+    </button>
+  </view>
+  <view class="empty card" wx:else>正在加载…</view>
+  <view class="safe-bottom"></view>
+</view>

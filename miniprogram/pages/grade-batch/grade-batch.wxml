@@ -1,0 +1,55 @@
+<view class="page batch-page">
+  <view class="batch-hero">
+    <view class="batch-kicker">连续录分</view>
+    <view class="batch-title">{{exam.name}}</view>
+    <view class="batch-meta">{{exam.subject}} · 满分 {{exam.full_score}} · {{students.length}} 人</view>
+    <view class="batch-tip">输入分数后自动跳下一位；缺考点一下即可。</view>
+  </view>
+
+  <view class="loading-card card" wx:if="{{loading}}">正在加载名单…</view>
+  <block wx:else>
+    <view class="batch-list card">
+      <view class="batch-row" wx:for="{{students}}" wx:key="id">
+        <view class="batch-index">{{index + 1}}</view>
+        <view class="batch-main">
+          <view class="batch-name">{{item.name}}</view>
+          <view class="batch-sub">{{item.classesText || '未设置班级'}}</view>
+        </view>
+        <view class="batch-control">
+          <input
+            class="score-input"
+            type="digit"
+            value="{{item.scoreText}}"
+            focus="{{focusIndex === index}}"
+            disabled="{{item.editStatus === '缺考'}}"
+            placeholder="—"
+            data-index="{{index}}"
+            bindinput="onScoreInput"
+            bindconfirm="onConfirm"
+            confirm-type="next"
+          />
+          <view class="status-actions">
+            <text
+              class="status-chip {{item.editStatus === '已录入' ? 'status-chip--active' : ''}}"
+              data-index="{{index}}"
+              data-status="已录入"
+              bindtap="chooseStatus"
+            >已录</text>
+            <text
+              class="status-chip {{item.editStatus === '缺考' ? 'status-chip--absent' : ''}}"
+              data-index="{{index}}"
+              data-status="缺考"
+              bindtap="chooseStatus"
+            >缺考</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="batch-footer">
+      <view class="batch-dirty">{{dirtyCount}} 人待保存</view>
+      <button class="primary-btn batch-save" loading="{{saving}}" disabled="{{saving}}" bindtap="saveAll">保存全部</button>
+    </view>
+  </block>
+  <view class="safe-bottom"></view>
+</view>

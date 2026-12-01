@@ -1,0 +1,96 @@
+.category-add {
+  display: flex;
+  gap: 14rpx;
+  padding: 16rpx;
+}
+
+.category-add .form-input {
+  flex: 1;
+}
+
+.category-btn {
+  width: 150rpx;
+  height: 82rpx;
+  line-height: 82rpx;
+  font-size: 24rpx;
+}
+
+.category-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.category-chip {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 11rpx 16rpx;
+  border-radius: 999rpx;
+  color: var(--green-700);
+  background: var(--green-100);
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.category-remove {
+  color: #6d8577;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.exam-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.exam-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.exam-name {
+  font-size: 30rpx;
+  font-weight: 750;
+}
+
+.exam-meta {
+  margin-top: 6rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.exam-progress {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.exam-progress__value {
+  color: var(--green-700);
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.exam-progress__label {
+  color: var(--muted);
+  font-size: 20rpx;
+}
+
+.row-actions {
+  width: 100%;
+  display: flex;
+  gap: 24rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--green-700);
+  font-size: 23rpx;
+  font-weight: 650;
+}
+
+.action-danger {
+  color: var(--red);
+}

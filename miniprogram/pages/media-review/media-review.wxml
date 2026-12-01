@@ -1,0 +1,70 @@
+<view class="page review-page">
+  <view class="review-intro card motion-enter">
+    <view class="review-intro__title">文件安全复核</view>
+    <view class="review-intro__text">只处理自动检测超时、PDF 或上传时缺少微信身份的文件。通过或拒绝都必须填写原因，记录只包含处理动作，不包含文件内容。</view>
+  </view>
+
+  <view class="review-loading" wx:if="{{loading}}">
+    <view class="review-skeleton card"></view>
+    <view class="review-skeleton card"></view>
+  </view>
+
+  <view class="empty card" wx:elif="{{error}}">
+    <view class="empty__title">加载失败</view>
+    <view class="empty__text">{{error}}</view>
+    <button class="secondary-btn" bindtap="load">重新加载</button>
+  </view>
+
+  <view class="empty card" wx:elif="{{!items.length}}">
+    <view class="empty__title">暂时没有待复核文件</view>
+    <view class="empty__text">微信检测通过的文件会自动恢复给学生查看。</view>
+  </view>
+
+  <view class="review-list" wx:else>
+    <view class="review-card card motion-enter" wx:for="{{items}}" wx:key="id">
+      <view class="review-card__head">
+        <view>
+          <view class="review-card__kind {{item.uploaded_role === 'guardian' ? 'review-card__kind--guardian' : ''}}">{{item.sourceLabel}} · {{item.kindLabel}}</view>
+          <view class="review-card__name">{{item.filename}}</view>
+        </view>
+        <view class="review-card__status">待人工复核</view>
+      </view>
+      <view class="review-card__meta">上传时间 {{item.created_at}}</view>
+      <view class="review-card__warning" wx:if="{{item.risk_level === 'risky'}}">
+        微信已判定该文件有风险，不能通过，只能拒绝后重新上传。
+      </view>
+      <button
+        class="secondary-btn review-card__view"
+        data-id="{{item.id}}"
+        bindtap="openFile"
+        wx:if="{{item.canView}}"
+      >查看文件</button>
+      <textarea
+        class="review-card__reason"
+        value="{{item.reason}}"
+        data-id="{{item.id}}"
+        bindinput="inputReason"
+        maxlength="500"
+        auto-height
+        placeholder="填写复核原因（必填）"
+      />
+      <view class="review-card__actions">
+        <button
+          class="secondary-btn review-card__button"
+          data-id="{{item.id}}"
+          data-decision="rejected"
+          bindtap="review"
+        >拒绝</button>
+        <button
+          class="primary-btn review-card__button"
+          data-id="{{item.id}}"
+          data-decision="passed"
+          bindtap="review"
+          wx:if="{{item.risk_level !== 'risky'}}"
+        >通过</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

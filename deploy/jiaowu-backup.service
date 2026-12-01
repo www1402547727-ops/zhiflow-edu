@@ -1,0 +1,22 @@
+[Unit]
+Description=ZhiFlow local SQLite backup and retention cleanup
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=jiaowu
+Group=jiaowu
+WorkingDirectory=/opt/score_tracker_cloud
+ExecStart=/opt/score_tracker_cloud/.venv/bin/python /opt/score_tracker_cloud/tools/local_backup.py --source-root /srv/score_tracker/data --backup-root /srv/score_tracker/server-backups --confirm-local-data --cleanup --retention-days 30
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/score_tracker/server-backups
+# SQLite WAL read-only connections still need write access to the source
+# directory for shared-memory coordination. The backup tool never mutates
+# the source databases and uses sqlite3.Connection.backup().
+ReadWritePaths=/srv/score_tracker/data

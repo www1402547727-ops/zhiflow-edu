@@ -1,0 +1,35 @@
+<view class="page report-page">
+  <view class="report-heading">
+    <view class="report-kicker">SEMESTER REPORT</view>
+    <view class="report-title">学期学习报告</view>
+    <view class="report-copy">汇总成绩趋势、课时、薄弱知识点和老师课堂反馈。</view>
+  </view>
+
+  <view class="report-skeleton card skeleton-surface" wx:if="{{loading}}">
+    <view class="skeleton-block report-skeleton__hero"></view>
+    <view class="report-skeleton__grid">
+      <view class="skeleton-block report-skeleton__tile"></view>
+      <view class="skeleton-block report-skeleton__tile"></view>
+    </view>
+    <view class="skeleton-block report-skeleton__chart"></view>
+    <view class="skeleton-block report-skeleton__row"></view>
+  </view>
+  <block wx:else>
+    <view class="canvas-frame card motion-enter">
+      <canvas
+        id="reportCanvas"
+        type="2d"
+        class="report-canvas"
+        style="width: 690rpx; height: {{canvasHeight}}rpx;"
+      ></canvas>
+    </view>
+    <view class="report-error card" wx:if="{{canvasError}}">
+      报告画布没有正常加载，请返回后重新打开。
+    </view>
+    <button class="primary-btn export-btn" loading="{{exporting}}" disabled="{{exporting}}" bindtap="exportImage">
+      {{exporting ? '正在导出…' : '保存报告图片'}}
+    </button>
+    <view class="report-hint">若保存失败，可在预览中长按图片保存。</view>
+  </block>
+  <view class="safe-bottom"></view>
+</view>

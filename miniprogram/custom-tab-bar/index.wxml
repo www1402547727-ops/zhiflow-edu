@@ -1,0 +1,23 @@
+<view class="tabbar">
+  <view class="tabbar-rail">
+    <view
+      class="tab-item {{selected === index ? 'tab-item-active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="pagePath"
+      data-index="{{index}}"
+      bindtap="switchTab"
+      hover-class="tab-item-pressed"
+      hover-stay-time="120"
+      aria-role="tab"
+      aria-selected="{{selected === index}}"
+    >
+      <view class="tab-pill"></view>
+      <image
+        class="tab-icon"
+        src="{{selected === index ? item.activeIcon : item.icon}}"
+        mode="aspectFit"
+      ></image>
+      <view class="tab-label">{{item.text}}</view>
+    </view>
+  </view>
+</view>

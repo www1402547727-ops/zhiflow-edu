@@ -1,0 +1,228 @@
+<view class="page students-page">
+  <view class="page-heading motion-enter">
+    <view class="page-kicker">STUDENT ROSTER</view>
+    <view class="page-title">学生名册与统一建档</view>
+    <view class="page-subtitle">所有新学生统一在此建档：一次填好学校、年级与上课方式（加入班课或直接设为一对一），不用多处来回跑。</view>
+  </view>
+
+  <view class="toolbar motion-enter">
+    <button class="primary-btn" bindtap="toggleAdd">{{showAdd ? '收起建档面板' : '＋ 录入新学生（学校 / 班课 / 一对一）'}}</button>
+    <button class="secondary-btn" bindtap="goCreateClass">去新建班级 ›</button>
+  </view>
+
+  <view class="add-form card form-card accordion-enter" wx:if="{{showAdd}}">
+    <view class="add-form__head">
+      <view>
+        <view class="add-form__title">统一录入新学生档案</view>
+        <view class="add-form__sub">在一个地方同时录好学校、年级与班课/一对一，后续考试自动按学校归类</view>
+      </view>
+      <view class="auto-promote-pill">9月自动升年级</view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">1. 选择当前年级（每年 9 月自动升一级，初三/高三各自封顶）</view>
+      <view class="grade-chips">
+        <view
+          class="grade-chip {{form.grade === item ? 'grade-chip--active' : ''}}"
+          wx:for="{{gradeLadder}}"
+          wx:key="*this"
+          data-value="{{item}}"
+          bindtap="pickGrade"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">2. 所在学校（用于考试按学校自动分类）</view>
+      <input
+        class="form-input"
+        value="{{form.school}}"
+        placeholder="输入学校名称，如：十一学校"
+        placeholder-class="form-placeholder"
+        data-field="school"
+        bindinput="onFormInput"
+      />
+      <view class="school-chips" wx:if="{{schoolChips.length}}">
+        <view class="school-chips__label">点选已有学校：</view>
+        <view
+          class="school-chip {{form.school === item ? 'school-chip--active' : ''}}"
+          wx:for="{{schoolChips}}"
+          wx:key="*this"
+          data-value="{{item}}"
+          bindtap="pickSchool"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label-row">
+        <view class="form-label">3. 学生姓名（支持单人、批量多人，或每行写“姓名 学校”）</view>
+        <view class="parsed-count-badge" wx:if="{{parsedPreview.length}}">已识别 {{parsedPreview.length}} 人</view>
+      </view>
+      <textarea
+        class="form-textarea"
+        value="{{form.names}}"
+        maxlength="3000"
+        placeholder="单人直接填姓名；多人每行或空格隔开&#10;跨校混贴可每行写“姓名 学校”，如：&#10;张子轩 十一学校&#10;李沐阳 宝一中"
+        placeholder-class="form-placeholder"
+        data-field="names"
+        bindinput="onFormInput"
+      />
+      <view class="parsed-preview" wx:if="{{parsedPreview.length}}">
+        <view class="parsed-tag" wx:for="{{parsedPreview}}" wx:key="name">
+          {{item.name}}<text class="parsed-tag__meta" wx:if="{{item.school || item.grade}}"> · {{item.school || '未填学校'}}{{item.grade ? '·' + item.grade : ''}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">4. 上课方式（一次录完，不用来回跑）</view>
+      <view class="enroll-mode-tabs">
+        <view
+          class="enroll-mode-tab {{enrollMode === 'none' ? 'enroll-mode-tab--active' : ''}}"
+          data-mode="none"
+          bindtap="pickEnrollMode"
+        >仅建档案</view>
+        <view
+          class="enroll-mode-tab {{enrollMode === 'class' ? 'enroll-mode-tab--active' : ''}}"
+          data-mode="class"
+          bindtap="pickEnrollMode"
+        >加入已有班级</view>
+        <view
+          class="enroll-mode-tab {{enrollMode === 'one' ? 'enroll-mode-tab--active' : ''}}"
+          data-mode="one"
+          bindtap="pickEnrollMode"
+        >直接设为一对一</view>
+      </view>
+
+      <view class="enroll-mode-panel" wx:if="{{enrollMode === 'class'}}">
+        <checkbox-group bindchange="onClassChange" wx:if="{{classes.length}}">
+          <label class="check-row" wx:for="{{classes}}" wx:key="id">
+            <checkbox value="{{item.id}}" checked="{{item.checked}}" color="#0f6b58" />
+            <text>{{item.name}} · {{item.subject || '未填科目'}}</text>
+          </label>
+        </checkbox-group>
+        <view class="enroll-mode-empty" wx:else>
+          还没有创建班级，可先点下方“保存完成”建好学生档案，再去新建班级时直接勾选入班。
+        </view>
+      </view>
+
+      <view class="enroll-mode-panel" wx:if="{{enrollMode === 'one'}}">
+        <view class="one-config-group">
+          <view class="one-config-label">一对一科目</view>
+          <input
+            class="form-input"
+            value="{{form.one_subject}}"
+            placeholder="例如：数学"
+            placeholder-class="form-placeholder"
+            data-field="one_subject"
+            bindinput="onFormInput"
+          />
+          <view class="school-chips">
+            <view
+              class="school-chip {{form.one_subject === item ? 'school-chip--active' : ''}}"
+              wx:for="{{quickSubjects}}"
+              wx:key="*this"
+              data-value="{{item}}"
+              bindtap="pickOneSubject"
+            >{{item}}</view>
+          </view>
+        </view>
+
+        <view class="one-config-group">
+          <view class="one-config-label">一对一计费方式</view>
+          <view class="filter-row">
+            <view
+              class="filter-chip {{form.one_billing_mode === '课时包' ? 'filter-chip-active' : ''}}"
+              data-value="课时包"
+              bindtap="pickOneBillingMode"
+            >课时包</view>
+            <view
+              class="filter-chip {{form.one_billing_mode === '按次' ? 'filter-chip-active' : ''}}"
+              data-value="按次"
+              bindtap="pickOneBillingMode"
+            >一节一付（按次）</view>
+          </view>
+        </view>
+
+        <view class="one-config-group" wx:if="{{form.one_billing_mode === '课时包'}}">
+          <view class="one-config-label">初始购买课时（选填）</view>
+          <input
+            class="form-input"
+            type="digit"
+            value="{{form.one_total_hours}}"
+            placeholder="0"
+            placeholder-class="form-placeholder"
+            data-field="one_total_hours"
+            bindinput="onFormInput"
+          />
+        </view>
+
+        <view class="one-config-group">
+          <view class="one-config-label">家长联系电话（选填）</view>
+          <input
+            class="form-input"
+            value="{{form.contact}}"
+            placeholder="家长手机号或微信号备注"
+            placeholder-class="form-placeholder"
+            data-field="contact"
+            bindinput="onFormInput"
+          />
+        </view>
+      </view>
+    </view>
+
+    <view class="save-actions">
+      <button
+        class="secondary-btn save-actions__btn"
+        loading="{{saving}}"
+        disabled="{{saving}}"
+        data-continue="1"
+        bindtap="save"
+      >保存并继续录下一批</button>
+      <button
+        class="primary-btn save-actions__btn"
+        loading="{{saving}}"
+        disabled="{{saving}}"
+        data-continue="0"
+        bindtap="save"
+      >保存完成</button>
+    </view>
+  </view>
+
+  <view class="next-step-banner card accordion-enter" wx:if="{{justSavedCount > 0 && !showAdd}}">
+    <view class="next-step-banner__main">
+      <view class="next-step-banner__title">已成功录入 {{justSavedCount}} 名学生档案</view>
+      <view class="next-step-banner__sub">现在可以去创建班级，直接勾选这些学生入班</view>
+    </view>
+    <button class="primary-btn next-step-banner__btn" bindtap="goCreateClass">去建班勾选 ›</button>
+  </view>
+
+  <view class="search-box motion-enter">
+    <input class="form-input" value="{{search}}" placeholder="搜索姓名、学校、年级或班级" placeholder-class="form-placeholder" bindinput="onSearch" />
+  </view>
+
+  <view class="filter-row motion-enter">
+    <view
+      class="filter-chip {{status === item ? 'filter-chip-active' : ''}}"
+      wx:for="{{statuses}}"
+      wx:key="*this"
+      data-value="{{item}}"
+      bindtap="changeStatus"
+    >{{item}}</view>
+  </view>
+
+  <view class="list-card card motion-enter" wx:if="{{visibleItems.length}}">
+    <view class="list-row" wx:for="{{visibleItems}}" wx:key="id">
+      <view class="student-initial">{{item.initial}}</view>
+      <view class="list-main" data-id="{{item.id}}" bindtap="openStudent">
+        <view class="list-title">{{item.name}} <text class="student-status">{{item.status}}</text></view>
+        <view class="list-meta">{{item.school || '未填学校'}} · {{item.gradeDisplay || item.grade || '未填年级'}} · {{item.kind}}</view>
+        <view class="list-meta" wx:if="{{item.classes}}">班级：{{item.classes}}</view>
+      </view>
+      <view class="edit-link" data-id="{{item.id}}" catchtap="openEdit">编辑</view>
+    </view>
+  </view>
+  <view class="empty card" wx:else>还没有符合条件的学生，请点击上方“批量录入新学生”</view>
+  <view class="safe-bottom"></view>
+</view>

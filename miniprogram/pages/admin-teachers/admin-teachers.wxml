@@ -1,0 +1,146 @@
+<view class="admin-page">
+  <view class="admin-header">
+    <view>
+      <view class="admin-badge">平台管理员 · 数据与账号</view>
+      <view class="admin-title">{{user.username || '管理员'}}</view>
+    </view>
+    <view class="admin-actions">
+      <view
+        wx:for="{{otherAccounts}}"
+        wx:key="key"
+        class="admin-switch"
+        data-key="{{item.key}}"
+        bindtap="switchAccount"
+      >切回 {{item.username}}</view>
+      <view class="admin-logout" bindtap="logout">退出</view>
+    </view>
+  </view>
+
+  <!-- 平台活跃总览 -->
+  <view class="overview-grid">
+    <view class="overview-card">
+      <view class="overview-val">{{summary.active_7d_teachers}} <text class="overview-sub">/ {{summary.total_teachers}}</text></view>
+      <view class="overview-label">近7天活跃老师</view>
+      <view class="overview-foot">重度使用 {{summary.heavy_teachers}} 位</view>
+    </view>
+    <view class="overview-card">
+      <view class="overview-val">{{summary.total_students}}</view>
+      <view class="overview-label">在读学生总数</view>
+      <view class="overview-foot">已绑微信家长 {{summary.total_bound_guardians}} 人</view>
+    </view>
+    <view class="overview-card">
+      <view class="overview-val">{{summary.today_lessons}} <text class="overview-sub">/ {{summary.month_lessons}}</text></view>
+      <view class="overview-label">今日 / 本月完课</view>
+      <view class="overview-foot">近7天完课 {{summary.week_lessons}} 节</view>
+    </view>
+    <view class="overview-card">
+      <view class="overview-val">{{summary.total_feedbacks}}</view>
+      <view class="overview-label">已发课堂反馈</view>
+      <view class="overview-foot">累计录成绩 {{summary.total_exams}} 场</view>
+    </view>
+  </view>
+
+  <!-- 折叠式开通新老师 -->
+  <view class="card">
+    <view class="create-toggle" bindtap="toggleCreateForm">
+      <view class="card-title">+ 开通新老师账号</view>
+      <view class="create-toggle-hint">{{showCreateForm ? '收起 ▲' : '展开 ▼'}}</view>
+    </view>
+
+    <block wx:if="{{showCreateForm}}">
+      <view class="card-sub">开通后把「登录账号 + 初始密码」发给老师，首次登录会提示改密。</view>
+
+      <view class="form-group">
+        <view class="form-label">老师称呼</view>
+        <input class="form-input" value="{{form.display_name}}" placeholder="例如：王老师" placeholder-class="form-placeholder" data-field="display_name" bindinput="onInput" />
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">登录账号</view>
+        <input class="form-input" value="{{form.username}}" placeholder="英文或数字，例如：wang01" placeholder-class="form-placeholder" data-field="username" bindinput="onInput" />
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">初始密码</view>
+        <input class="form-input" value="{{form.password}}" placeholder="至少 6 位" placeholder-class="form-placeholder" data-field="password" bindinput="onInput" />
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">账号类型</view>
+        <view class="chip-row">
+          <view class="chip {{!form.personal ? 'chip-active' : ''}}" data-personal="false" bindtap="chooseType">机构</view>
+          <view class="chip {{form.personal ? 'chip-active' : ''}}" data-personal="true" bindtap="chooseType">个人</view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">备注（选填）</view>
+        <input class="form-input" value="{{form.note}}" placeholder="例如：数学老师" placeholder-class="form-placeholder" data-field="note" bindinput="onInput" />
+      </view>
+
+      <button class="submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitCreate">
+        立即开通
+      </button>
+    </block>
+  </view>
+
+  <!-- 老师使用情况看板 -->
+  <view class="card">
+    <view class="card-head">
+      <view>
+        <view class="card-title">老师使用情况看板</view>
+        <view class="card-count">共 {{items.length}} 个账号 · 仅展示统计计数</view>
+      </view>
+      <view class="sort-pills">
+        <view class="sort-pill {{sortMode === 'activity' ? 'sort-pill--active' : ''}}" data-mode="activity" bindtap="changeSort">按活跃度</view>
+        <view class="sort-pill {{sortMode === 'created' ? 'sort-pill--active' : ''}}" data-mode="created" bindtap="changeSort">按开通</view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="empty-text">正在统计各老师使用数据...</view>
+    <view wx:elif="{{!items.length}}" class="empty-text">还没有开通老师账号</view>
+
+    <view wx:else class="teacher-list">
+      <view class="teacher-row" wx:for="{{items}}" wx:key="slug">
+        <view class="teacher-top">
+          <view class="teacher-main">
+            <view class="teacher-name">
+              <text>{{item.display_name}}</text>
+              <text class="tag {{item.stageClass}}">{{item.stats.stage_tag}}</text>
+              <text wx:if="{{!item.is_admin}}" class="tag">{{item.personal ? '个人' : '机构'}}</text>
+            </view>
+            <view class="teacher-meta">
+              账号：{{item.username}} · {{item.active ? '启用中' : '已停用'}}
+              <text wx:if="{{!item.is_admin}}"> · 最近活跃：{{item.stats.last_active_label}}</text>
+            </view>
+          </view>
+          <view
+            wx:if="{{!item.is_admin}}"
+            class="toggle-btn {{item.active ? 'toggle-btn--danger' : 'toggle-btn--enable'}}"
+            data-slug="{{item.slug}}"
+            data-active="{{item.active}}"
+            data-name="{{item.display_name}}"
+            bindtap="toggleTeacher"
+          >{{item.active ? '停用' : '启用'}}</view>
+        </view>
+
+        <view wx:if="{{!item.is_admin}}" class="usage-box">
+          <view class="usage-line">
+            <text class="usage-item"><text class="usage-num">{{item.stats.student_count}}</text> 在读学生</text>
+            <text class="usage-sep">·</text>
+            <text class="usage-item"><text class="usage-num">{{item.stats.bound_guardians}}</text> 已绑家长</text>
+            <text class="usage-sep">·</text>
+            <text class="usage-item">{{item.stats.class_count}} 班 / {{item.stats.one_to_one_count}} 一对一</text>
+          </view>
+          <view class="usage-line">
+            <text class="usage-item">近7天 <text class="usage-num">{{item.stats.week_lessons}}</text> 节</text>
+            <text class="usage-sep">·</text>
+            <text class="usage-item">本月 <text class="usage-num">{{item.stats.month_lessons}}</text> 节（累计 {{item.stats.total_lessons}}）</text>
+            <text class="usage-sep">·</text>
+            <text class="usage-item">反馈 {{item.stats.feedback_count}} / 成绩 {{item.stats.exam_count}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,358 @@
+<view class="page tab-page courses-page {{tabContentEntering ? 'motion-page-enter' : ''}}">
+  <view class="range-card">
+    <view class="range-arrow" bindtap="previousRange" hover-class="range-arrow--pressed" hover-stay-time="120">‹</view>
+    <picker class="range-picker" mode="date" value="{{anchor}}" bindchange="pickDate">
+      <view class="range-main">
+        <view class="range-label">{{range.label}}</view>
+        <view class="range-sub">{{courses.length}} 节课 · {{completedCount}} 节已完成</view>
+        <view class="range-jump">点这里选择日期</view>
+      </view>
+    </picker>
+    <view class="range-arrow" bindtap="nextRange" hover-class="range-arrow--pressed" hover-stay-time="120">›</view>
+  </view>
+
+  <view class="scope-tabs">
+    <view class="scope-tabs__pill scope-tabs__pill--{{scope}}"></view>
+    <view
+      wx:for="{{scopes}}"
+      wx:key="key"
+      class="scope-tab {{scope === item.key ? 'scope-tab-active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="changeScope"
+      hover-class="scope-tab--pressed"
+      hover-stay-time="120"
+    >{{item.label}}</view>
+  </view>
+
+  <scroll-view
+    wx:if="{{!isTeacher && guardianTeachers.length > 1}}"
+    class="teacher-filter-scroll"
+    scroll-x
+    scroll-with-animation="{{true}}"
+    show-scrollbar="{{false}}"
+  >
+    <view class="teacher-filter-row">
+      <view
+        class="teacher-chip {{teacherFilter === 'all' ? 'teacher-chip--active' : ''}}"
+        data-key="all"
+        bindtap="changeTeacherFilter"
+      >全部老师</view>
+      <view
+        wx:for="{{guardianTeachers}}"
+        wx:key="key"
+        wx:if="{{!item.hidden}}"
+        class="teacher-chip {{teacherFilter === item.key ? 'teacher-chip--active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="changeTeacherFilter"
+      >{{item.name}} · {{item.subject}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="courses-body {{switchingScope ? 'courses-body--switching' : ''}}">
+  <view class="today-stats motion-enter" wx:if="{{scope === 'today'}}">
+    <view class="today-stat">
+      <view class="today-stat__number">{{todayStats.total}}</view>
+      <view class="today-stat__label">今日课程</view>
+    </view>
+    <view class="today-stat">
+      <view class="today-stat__number">{{todayStats.done}}</view>
+      <view class="today-stat__label">已上课</view>
+    </view>
+    <view class="today-stat">
+      <view class="today-stat__number">{{todayStats.pending}}</view>
+      <view class="today-stat__label">待上课</view>
+    </view>
+    <view class="today-stat">
+      <view class="today-stat__number">{{todayStats.oneToOne}}</view>
+      <view class="today-stat__label">一对一</view>
+    </view>
+  </view>
+
+  <scroll-view
+    wx:if="{{scope === 'week'}}"
+    class="week-strip"
+    scroll-x
+    enhanced
+    scroll-with-animation="{{true}}"
+    scroll-into-view="{{activeWeekDayId}}"
+    show-scrollbar="{{false}}"
+  >
+    <view class="week-days">
+      <view
+        wx:for="{{range.days}}"
+        wx:key="date"
+        id="weekday-{{index}}"
+        class="week-day {{activeDate === item.date ? 'week-day-active' : ''}} {{item.is_today ? 'week-day-today' : ''}}"
+        data-date="{{item.date}}"
+        data-index="{{index}}"
+        bindtap="selectDay"
+      >
+        <view class="week-day__name">{{item.weekday}}</view>
+        <view class="week-day__date">{{item.day}}</view>
+        <view class="week-day__count {{item.count ? 'has-course' : ''}}">{{item.count ? item.count + '节' : '—'}}</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="timetable-card card" wx:if="{{scope === 'week'}}">
+    <view class="timetable-heading">
+      <view>
+        <view class="timetable-title">本周课表</view>
+        <view class="timetable-sub">
+          {{weekGrid.isDetail ? '双指连续缩放，横向滑动查看时间、类型和地址' : '完整周一到周日，按本周课程自动适配'}}
+        </view>
+      </view>
+      <view class="timetable-heading__tools">
+        <view class="timetable-legend">
+          <text class="legend-dot legend-dot-pending"></text>待上
+          <text class="legend-dot legend-dot-done"></text>已上
+        </view>
+        <view
+          wx:if="{{weekGrid.blocks.length}}"
+          class="timetable-mode-toggle"
+          bindtap="toggleTimetableMode"
+          hover-class="timetable-mode-toggle--pressed"
+          hover-stay-time="120"
+        >
+          {{weekGrid.isDetail ? '收起' : '展开'}}
+        </view>
+        <view
+          wx:if="{{weekGrid.isDetail && weekGrid.blocks.length}}"
+          class="timetable-zoom-pill"
+          bindtap="resetTimetableZoom"
+        >双指缩放 {{timetableScaleText}}</view>
+      </view>
+    </view>
+
+    <scroll-view
+      wx:if="{{weekGrid.blocks.length}}"
+      class="timetable-scroll {{weekGrid.isDetail ? 'timetable-scroll--detail' : ''}}"
+      style="height: {{timetableCanvasHeightRpx}}rpx;"
+      scroll-left="{{timetableScrollLeft}}"
+      scroll-x="{{weekGrid.horizontal}}"
+      enhanced
+      enable-flex
+      show-scrollbar="{{false}}"
+      bindscroll="handleTimetableScroll"
+      bindtouchstart="handleTimetableTouchStart"
+      bindtouchmove="handleTimetableTouchMove"
+      bindtouchend="handleTimetableTouchEnd"
+      bindtouchcancel="handleTimetableTouchEnd"
+    >
+      <view
+        class="timetable-canvas"
+        style="width: {{timetableCanvasWidthRpx}}rpx; height: {{timetableCanvasHeightRpx}}rpx;"
+      >
+        <view
+          class="timetable {{weekGrid.isDetail ? 'timetable--zoomable' : ''}} {{timetablePinching ? '' : 'timetable--smooth'}}"
+          style="width: {{weekGrid.totalWidthRpx}}rpx; height: {{weekGrid.totalHeightRpx}}rpx; transform: scale({{timetableScale}});"
+        >
+          <view
+            class="timetable-head"
+            style="height: {{weekGrid.headHeightRpx}}rpx;"
+          >
+            <view
+              class="timetable-axis-head"
+              style="width: {{weekGrid.axisWidthRpx}}rpx; height: {{weekGrid.headHeightRpx}}rpx;"
+            >时间</view>
+            <view
+              wx:for="{{weekGrid.columns}}"
+              wx:key="date"
+              wx:for-item="day"
+              class="timetable-day {{day.is_today ? 'timetable-day-today' : ''}}"
+              style="width: {{day.widthRpx}}rpx; height: {{weekGrid.headHeightRpx}}rpx;"
+            >
+              <view class="timetable-day__name">{{day.weekday}}</view>
+              <view class="timetable-day__date">{{day.month}}/{{day.day}}</view>
+              <view class="timetable-day__count">{{day.count ? day.count + '节' : '·'}}</view>
+            </view>
+          </view>
+
+          <view
+            class="timetable-content"
+            style="height: {{weekGrid.bodyHeightRpx}}rpx;"
+          >
+            <view
+              class="timetable-axis-body"
+              style="width: {{weekGrid.axisWidthRpx}}rpx;"
+            >
+              <view
+                wx:for="{{weekGrid.rows}}"
+                wx:key="start"
+                class="timetable-axis__slot {{item.isGap ? 'timetable-axis__slot--gap' : ''}}"
+                style="height: {{item.heightRpx}}rpx;"
+              >{{item.showLabel ? item.label : ''}}</view>
+            </view>
+
+            <view
+              class="timetable-body"
+              style="width: {{weekGrid.widthRpx}}rpx; height: {{weekGrid.bodyHeightRpx}}rpx;"
+            >
+              <view
+                wx:for="{{weekGrid.columns}}"
+                wx:key="date"
+                class="timetable-column-line"
+                style="left: {{item.leftRpx}}rpx; width: {{item.widthRpx}}rpx;"
+              ></view>
+              <view
+                wx:for="{{weekGrid.rows}}"
+                wx:key="start"
+                class="timetable-row-line"
+                style="top: {{item.topRpx}}rpx; height: {{item.heightRpx}}rpx;"
+              ></view>
+              <view
+                wx:if="{{weekGrid.todayColumnStyle}}"
+                class="timetable-today-column"
+                style="{{weekGrid.todayColumnStyle}}"
+              ></view>
+              <view
+                wx:for="{{weekGrid.blocks}}"
+                wx:key="id"
+                class="timetable-course {{weekGrid.isDetail ? 'timetable-course--detail' : 'timetable-course--overview'}} {{item.subjectClass}} {{item.blockClass}}"
+                style="{{item.style}}"
+                data-id="{{item.id}}"
+                bindtap="openCourse"
+              >
+                <view class="timetable-course__subject" wx:if="{{item.showText}}">{{item.subject}}</view>
+                <view class="timetable-course__time" wx:if="{{item.showText && !weekGrid.isDetail}}">
+                  {{item.startText}}
+                </view>
+                <view class="timetable-course__time" wx:if="{{item.showText && weekGrid.isDetail}}">
+                  {{item.timeText}}
+                </view>
+                <view class="timetable-course__type" wx:if="{{item.showText && weekGrid.isDetail && item.targetTypeLabel}}">
+                  {{item.targetTypeLabel}}
+                </view>
+                <view
+                  class="timetable-course__location"
+                  wx:if="{{item.showText && weekGrid.isDetail && item.location}}"
+                >{{item.location}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="timetable-empty" wx:else>
+      <view class="timetable-empty__title">本周暂无课程</view>
+      <view class="timetable-empty__hint" wx:if="{{isTeacher}}">点右下角 + 新增一节课</view>
+    </view>
+  </view>
+
+  <view class="month-card card" wx:if="{{scope === 'month'}}">
+    <view class="month-heading">
+      <view>
+        <view class="month-title">{{monthGrid.title}}</view>
+        <view class="month-sub">格子里是当天课数，点日期可只看当天</view>
+      </view>
+      <view class="month-summary">{{allCourses.length}} 节</view>
+    </view>
+    <view class="month-weekdays">
+      <view wx:for="{{monthGrid.weekdays}}" wx:key="*this" class="month-weekday">{{item}}</view>
+    </view>
+    <view
+      wx:for="{{monthGrid.weeks}}"
+      wx:key="key"
+      wx:for-item="week"
+      class="month-week"
+    >
+      <view
+        wx:for="{{week.days}}"
+        wx:key="date"
+        wx:for-item="day"
+        class="month-day {{day.inMonth ? '' : 'month-day-outside'}} {{day.isToday ? 'month-day-today' : ''}} {{day.active ? 'month-day-active' : ''}}"
+        data-date="{{day.date}}"
+        bindtap="selectMonthDay"
+      >
+        <view class="month-day__number">{{day.day}}</view>
+        <view wx:if="{{day.inMonth && day.count}}" class="month-day__count">{{day.count}}节</view>
+        <view wx:if="{{day.inMonth && day.doneCount}}" class="month-day__done">{{day.doneCount}}✓</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="filter-tip" wx:if="{{(scope === 'week' || scope === 'month') && activeDate}}">
+    <text>只看 {{activeDateLabel}}</text>
+    <text class="filter-clear" bindtap="clearDay">显示全部</text>
+  </view>
+
+  <view wx:if="{{groups.length}}">
+    <view class="course-group" wx:for="{{groups}}" wx:key="date" wx:for-item="group">
+      <view class="day-heading">
+        <view class="day-heading__title">{{group.label}}{{group.is_today ? ' · 今天' : ''}}</view>
+        <view class="day-heading__count">{{group.courses.length}} 节</view>
+      </view>
+
+      <view
+        class="course-card card motion-enter {{course.status === '已上课' ? 'course-card--done' : ''}}"
+        wx:for="{{group.courses}}"
+        wx:key="id"
+        wx:for-item="course"
+        hover-class="course-card--pressed"
+        hover-stay-time="120"
+      >
+        <view
+          class="course-tap"
+          data-id="{{course.id}}"
+          data-demo-feedback-id="{{course.demo_feedback_id}}"
+          data-feedback-status="{{course.feedback_status}}"
+          bindtap="openCourse"
+        >
+          <view class="course-accent {{course.subjectClass}} {{course.status === '已上课' ? 'course-accent-done' : ''}}"></view>
+          <view class="course-time">
+            <view class="course-time__start">{{course.start}}</view>
+            <view class="course-time__end">{{course.end}}</view>
+          </view>
+          <view class="course-info">
+            <view class="course-title-line">
+              <view class="course-subject {{course.subjectClass}}">{{course.subject || '未填写科目'}}</view>
+              <view class="status-pill {{course.is_leave ? 'status-pending' : course.statusClass}}">{{course.is_leave ? '请假' : course.status}}</view>
+            </view>
+            <view class="course-target">{{course.target_name}}</view>
+            <view class="course-meta">
+              <text>{{course.target_type_label}}</text>
+              <text wx:if="{{!isTeacher && course.teacher_name}}"> · {{course.teacher_name}}</text>
+              <text wx:if="{{course.location && !isGuardian}}"> · {{course.location}}</text>
+              <text wx:if="{{course.note}}"> · {{course.note}}</text>
+            </view>
+          </view>
+        </view>
+        <button
+          wx:if="{{isTeacher && !isDemo && course.can_complete}}"
+          class="complete-btn"
+          data-id="{{course.id}}"
+          catchtap="completeCourse"
+        >已上课</button>
+        <button
+          wx:if="{{isTeacher && !isDemo && course.status === '已上课'}}"
+          class="feedback-action {{course.feedbackActionClass}}"
+          data-id="{{course.id}}"
+          catchtap="openFeedback"
+        >{{course.feedbackActionLabel}}</button>
+        <button
+          wx:if="{{isGuardian && course.feedback_status === 'published'}}"
+          class="feedback-action feedback-action--published"
+          data-id="{{course.id}}"
+          data-demo-feedback-id="{{course.demo_feedback_id}}"
+          catchtap="openFeedbackDetail"
+        >查看课堂反馈</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty card motion-enter" wx:elif="{{scope !== 'week' || activeDate}}">
+    <view class="empty-title">这个范围没有课程</view>
+    <view class="empty-text" wx:if="{{isTeacher}}">点击右下角按钮可以新增课程</view>
+  </view>
+  </view>
+
+  <view
+    class="fab"
+    wx:if="{{isTeacher && !isDemo}}"
+    bindtap="addCourse"
+    hover-class="fab--pressed"
+    hover-stay-time="120"
+  >＋</view>
+  <view class="safe-bottom"></view>
+</view>

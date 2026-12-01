@@ -1,0 +1,136 @@
+<view class="page feedback-page">
+  <view class="page-heading">
+    <view class="page-kicker">LESSON NOTE</view>
+    <view class="page-title">课堂反馈</view>
+    <view class="page-subtitle">一次发布，已绑定的家长就能看到。</view>
+  </view>
+
+  <view class="feedback-loading card" wx:if="{{loading}}">
+    <view class="skeleton-block feedback-loading__line"></view>
+    <view class="skeleton-block feedback-loading__text"></view>
+    <view class="skeleton-block feedback-loading__text feedback-loading__text--short"></view>
+  </view>
+
+  <block wx:elif="{{course}}">
+    <view class="hero-ctx motion-enter">
+      <view class="hero-ctx__halo hero-ctx__halo--one"></view>
+      <view class="hero-ctx__halo hero-ctx__halo--two"></view>
+      <view class="course-context__head">
+        <view class="course-context__subject">{{course.subject || '本节课'}}</view>
+        <view class="ctx-badges">
+          <view class="ctx-pill" wx:if="{{course.lesson_number}}">第 {{course.lesson_number}} 次课</view>
+          <view class="ctx-pill ctx-pill--status">{{status === 'published' ? '已发布' : '草稿'}}</view>
+        </view>
+      </view>
+      <view class="course-context__target">{{course.target_name}}</view>
+      <view class="course-context__meta">
+        {{course.date_label}} · {{course.time_label}} · {{course.target_type_label}}
+      </view>
+    </view>
+
+    <view class="warning-box" wx:if="{{course.status !== '已上课'}}">
+      课程确认“已上课”后才能填写和发布课堂反馈。
+    </view>
+
+    <view class="glass-card assist-card motion-enter" wx:if="{{course.status === '已上课'}}">
+      <view class="assist-head">
+        <view class="assist-title">按模板快速生成</view>
+        <view class="assist-link" bindtap="openWriterSettings">配置接口/模板 ›</view>
+      </view>
+
+      <view class="template-chips" wx:if="{{templates.length}}">
+        <view
+          class="template-chip {{selectedTemplateId === item.id ? 'template-chip--active' : ''}}"
+          wx:for="{{templates}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="selectTemplate"
+        >{{item.name}}</view>
+      </view>
+
+      <view class="photo-row">
+        <view class="photo-add tap-feedback" wx:if="{{photos.length < 3}}" bindtap="choosePhotos" hover-class="tap-feedback--pressed">
+          <text class="photo-add__plus">＋</text>
+          <text class="photo-add__label">拍板书/题</text>
+        </view>
+        <view class="photo-thumb" wx:for="{{photos}}" wx:key="path">
+          <image class="photo-thumb__img" src="{{item.path}}" mode="aspectFill"></image>
+          <view class="photo-thumb__del" data-index="{{index}}" catchtap="removePhoto">×</view>
+        </view>
+        <view class="photo-tip" wx:if="{{photos.length === 0}}">
+          可拍或选 1~3 张课堂板书/错题照片，或只在下方写几句要点。
+        </view>
+      </view>
+
+      <textarea
+        class="notes-input"
+        value="{{notes}}"
+        maxlength="600"
+        placeholder="补充几句课堂要点（可选）：如听讲状态、易错点、课后作业..."
+        placeholder-class="feedback-placeholder"
+        bindinput="onNotesInput"
+        disabled="{{generating || saving}}"
+      ></textarea>
+
+      <button
+        class="primary-btn assist-btn"
+        loading="{{generating}}"
+        disabled="{{generating || saving}}"
+        bindtap="generateFeedback"
+      >{{generating ? '正在识别并按模板生成...' : '识别图文并按模板生成'}}</button>
+    </view>
+
+    <view class="glass-card editor-card motion-enter">
+      <view class="editor-heading">
+        <view class="editor-title">课堂反馈正文</view>
+        <view class="editor-count">{{charCount}} / 4000</view>
+      </view>
+      <view class="template-bar" wx:if="{{course.status === '已上课'}}">
+        <view class="template-bar__label">或直接插入空白结构模板：</view>
+        <view class="template-chips">
+          <view class="template-chip" data-kind="daily" bindtap="insertTemplate">＋ 日常课后点评</view>
+          <view class="template-chip" data-kind="one" bindtap="insertTemplate">＋ 一对一突破</view>
+          <view class="template-chip" data-kind="exam" bindtap="insertTemplate">＋ 考前复习总结</view>
+        </view>
+      </view>
+      <textarea
+        class="feedback-textarea"
+        value="{{content}}"
+        maxlength="4000"
+        placeholder="点击上方「识别图文并按模板生成」，或直接在此手写课堂反馈……"
+        placeholder-class="feedback-placeholder"
+        bindinput="onInput"
+        disabled="{{saving || generating || course.status !== '已上课'}}"
+      ></textarea>
+      <view class="editor-hint">
+        {{course.target_type === '班级' ? '发布时会记录当时在班的学生，之后新入班的学生不会看到这条旧反馈。' : '仅这条一对一课程对应学生的家长可以查看。'}}
+      </view>
+    </view>
+
+    <view class="published-note" wx:if="{{status === 'published'}}">
+      <view class="published-note__title">这条反馈已经发布</view>
+      <view class="published-note__text">修改后再次保存，家长会直接看到更新版本，不会重复发送。</view>
+    </view>
+
+    <view class="error-box" wx:if="{{error}}">{{error}}</view>
+
+    <view class="feedback-actions" wx:if="{{course.status === '已上课'}}">
+      <button
+        wx:if="{{status !== 'published'}}"
+        class="secondary-btn"
+        loading="{{saving}}"
+        disabled="{{saving || generating}}"
+        bindtap="saveDraft"
+      >保存草稿</button>
+      <button
+        class="primary-btn"
+        loading="{{saving}}"
+        disabled="{{saving || generating}}"
+        bindtap="publish"
+      >{{status === 'published' ? '保存修改' : '发布给家长'}}</button>
+    </view>
+  </block>
+
+  <view class="error-box" wx:elif="{{error}}">{{error}}</view>
+  <view class="safe-bottom"></view>
+</view>

@@ -1,0 +1,48 @@
+<view class="page exams-page">
+  <view class="page-heading">
+    <view class="page-kicker">EXAM CENTER</view>
+    <view class="page-title">考试管理</view>
+    <view class="page-subtitle">考试按学校、年级和科目建立，不再强制关联某个班级。</view>
+  </view>
+
+  <button class="primary-btn" bindtap="addExam">＋ 新建考试</button>
+
+  <view class="section-title">
+    <view class="section-title__main">考试分类</view>
+  </view>
+  <view class="category-add card">
+    <input class="form-input" value="{{categoryName}}" placeholder="例如 周测、月考、期中" placeholder-class="form-placeholder" bindinput="onCategoryInput" />
+    <button class="secondary-btn category-btn" bindtap="addCategory">添加</button>
+  </view>
+  <view class="category-wrap">
+    <view class="category-chip" wx:for="{{categories}}" wx:key="id">
+      <text>{{item.name}}</text>
+      <text class="category-remove" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="deleteCategory">×</text>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">全部考试</view>
+    <view class="section-title__hint">{{items.length}} 场</view>
+  </view>
+
+  <view class="exam-card card" wx:for="{{items}}" wx:key="id">
+    <view class="exam-main" data-id="{{item.id}}" bindtap="openGrade">
+      <view class="exam-name">{{item.name}}</view>
+      <view class="exam-meta">{{item.exam_date}} · {{item.subject || '未填科目'}} · 满分 {{item.full_score}}{{item.roster_frozen ? ' · 往年归档' : ''}}</view>
+      <view class="exam-meta">{{item.school || '未填学校'}} · {{item.grade || '未填年级'}} · {{item.category || '未分类'}}</view>
+    </view>
+    <view class="exam-progress">
+      <view class="exam-progress__value">{{item.score_count}}/{{item.eligible_count}}</view>
+      <view class="exam-progress__label">已录 / 应录</view>
+    </view>
+    <view class="row-actions">
+      <text data-id="{{item.id}}" catchtap="openGrade">录成绩</text>
+      <text data-id="{{item.id}}" catchtap="editExam">编辑</text>
+      <text class="action-danger" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="deleteExam">删除</text>
+    </view>
+  </view>
+  <view class="empty card" wx:if="{{!loading && !items.length}}">还没有考试记录</view>
+  <view class="empty card" wx:if="{{loading}}">正在加载…</view>
+  <view class="safe-bottom"></view>
+</view>

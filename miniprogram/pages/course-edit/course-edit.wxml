@@ -1,0 +1,188 @@
+<view class="page edit-page">
+  <view class="edit-heading">
+    <view class="edit-kicker">{{isNew ? 'NEW COURSE' : 'COURSE DETAIL'}}</view>
+    <view class="edit-title">{{isNew ? '安排一节新课程' : '调整课程安排'}}</view>
+    <view class="edit-subtitle">保存后会立即更新课程表与课时统计</view>
+  </view>
+
+  <view class="form-card card">
+    <view class="form-section">
+      <view class="form-section__title">上课对象</view>
+      <view class="type-switch">
+        <view
+          class="type-option {{form.target_type === '班级' ? 'type-option-active' : ''}}"
+          data-type="班级"
+          bindtap="chooseType"
+        >班级课</view>
+        <view
+          class="type-option {{form.target_type === '一对一' ? 'type-option-active' : ''}}"
+          data-type="一对一"
+          bindtap="chooseType"
+        >一对一</view>
+      </view>
+
+      <view class="target-select-header">
+        <view class="select-label">{{form.target_type === '班级' ? '上课班级' : '一对一学生'}}</view>
+        <view class="quick-create-target" bindtap="createNewTarget">
+          {{form.target_type === '班级' ? '＋ 去新建班级(含学生)' : '＋ 去新增一对一学生'}}
+        </view>
+      </view>
+
+      <picker
+        mode="selector"
+        range="{{targetOptions}}"
+        range-key="label"
+        value="{{targetIndex}}"
+        bindchange="chooseTarget"
+      >
+        <view class="select-row">
+          <view>
+            <view class="select-label">{{form.target_type === '班级' ? '点击切换班级' : '点击切换学生'}}</view>
+            <view class="select-value {{selectedTargetLabel ? '' : 'select-placeholder'}}">
+              {{selectedTargetLabel || (form.target_type === '班级' ? '还没有班级，请点右上角新建' : '还没有一对一学生，请点右上角新增')}}
+            </view>
+          </view>
+          <view class="select-arrow">›</view>
+        </view>
+      </picker>
+
+      <view class="field-block">
+        <view class="field-label">科目</view>
+        <input
+          class="text-input"
+          value="{{form.subject}}"
+          placeholder="例如：数学"
+          placeholder-class="placeholder"
+          data-field="subject"
+          bindinput="onInput"
+        />
+        <scroll-view wx:if="{{options.subjects.length}}" class="quick-scroll" scroll-x show-scrollbar="{{false}}">
+          <view class="quick-row">
+            <view
+              class="quick-chip"
+              wx:for="{{options.subjects}}"
+              wx:key="*this"
+              data-subject="{{item}}"
+              bindtap="quickSubject"
+            >{{item}}</view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="form-section__title">日期与时间</view>
+      <picker mode="date" value="{{form.plan_date}}" bindchange="chooseDate">
+        <view class="select-row compact">
+          <view>
+            <view class="select-label">上课日期</view>
+            <view class="select-value">{{form.plan_date}}</view>
+          </view>
+          <view class="select-arrow">›</view>
+        </view>
+      </picker>
+
+      <view class="time-grid">
+        <picker mode="time" value="{{form.start}}" bindchange="chooseStart">
+          <view class="time-box">
+            <view class="field-label">开始时间</view>
+            <view class="time-value">{{form.start}}</view>
+          </view>
+        </picker>
+        <view class="time-divider">至</view>
+        <picker mode="time" value="{{form.end}}" bindchange="chooseEnd">
+          <view class="time-box">
+            <view class="field-label">结束时间</view>
+            <view class="time-value">{{form.end}}</view>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="form-section__title">地点与备注</view>
+      <view class="field-block">
+        <view class="field-label">上课地点</view>
+        <input
+          class="text-input"
+          value="{{form.location}}"
+          placeholder="输入地点，或从下方选择"
+          placeholder-class="placeholder"
+          data-field="location"
+          bindinput="onLocationInput"
+        />
+        <scroll-view wx:if="{{options.locations.length}}" class="quick-scroll" scroll-x show-scrollbar="{{false}}">
+          <view class="quick-row">
+            <view
+              class="quick-chip {{form.location_id === item.id ? 'quick-chip-active' : ''}}"
+              wx:for="{{options.locations}}"
+              wx:key="id"
+              data-id="{{item.id}}"
+              data-name="{{item.name}}"
+              bindtap="quickLocation"
+            >{{item.name}}</view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="field-block">
+        <view class="field-label">备注</view>
+        <textarea
+          class="note-input"
+          value="{{form.note}}"
+          placeholder="选填，例如调课说明"
+          placeholder-class="placeholder"
+          maxlength="1200"
+          auto-height
+          data-field="note"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+
+    <view class="status-line" wx:if="{{!isNew}}">
+      <text>当前状态</text>
+      <text class="status-pill {{statusClass}}">{{form.status}}</text>
+    </view>
+
+    <view class="form-section" wx:if="{{!isNew && form.target_type === '班级' && attendanceMembers.length}}">
+      <view class="form-section__title">本节学生请假（不影响全班上课）</view>
+      <view class="status-options">
+        <view
+          wx:for="{{attendanceMembers}}"
+          wx:key="student_id"
+          class="status-option {{item.status === '请假' ? 'status-option-leave' : ''}}"
+          data-id="{{item.student_id}}"
+          bindtap="toggleMemberLeave"
+        >{{item.name}}{{item.status === '请假' ? ' · 请假' : ''}}</view>
+      </view>
+      <view class="status-help">点击学生即可标记/取消请假；请假学生本节不扣课时，反馈显示“本节课已请假”。</view>
+    </view>
+
+    <view class="form-section" wx:if="{{!isNew}}">
+      <view class="form-section__title">调整课程状态</view>
+      <view class="status-options">
+        <view class="status-option {{form.status === '待上课' ? 'status-option-active' : ''}}" data-value="待上课" bindtap="chooseStatus">待上课</view>
+        <view class="status-option {{form.status === '请假' ? 'status-option-active' : ''}}" data-value="请假" bindtap="chooseStatus">请假</view>
+        <view class="status-option {{form.status === '取消' ? 'status-option-active' : ''}}" data-value="取消" bindtap="chooseStatus">取消</view>
+        <view class="status-option {{form.status === '调课' ? 'status-option-active' : ''}}" data-value="调课" bindtap="chooseStatus">调课</view>
+      </view>
+      <view class="status-help">修改后点“保存课程”生效；已上课请使用下方确认按钮。</view>
+    </view>
+  </view>
+
+  <view class="error-box" wx:if="{{error}}">{{error}}</view>
+
+  <button class="primary-btn save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="save">
+    {{saving ? '正在保存…' : '保存课程'}}
+  </button>
+
+  <button
+    wx:if="{{!isNew && form.status !== '已上课'}}"
+    class="secondary-btn complete-course-btn"
+    bindtap="completeCourse"
+  >标记为已上课</button>
+
+  <button wx:if="{{!isNew}}" class="danger-btn delete-btn" bindtap="deleteCourse">删除课程</button>
+  <view class="safe-bottom"></view>
+</view>

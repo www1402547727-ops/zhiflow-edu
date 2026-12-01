@@ -1,0 +1,67 @@
+.apply-page {
+  padding-top: 28rpx;
+}
+
+.apply-hero {
+  padding: 34rpx;
+  border-radius: var(--radius-card);
+  background: linear-gradient(145deg, #ffffff, #edf7f1);
+  box-shadow: var(--shadow-card);
+}
+
+.apply-kicker {
+  color: var(--brand);
+  font-size: 22rpx;
+  font-weight: 750;
+  letter-spacing: 3rpx;
+}
+
+.apply-title {
+  margin-top: 10rpx;
+  color: var(--brand-ink);
+  font-size: 44rpx;
+  font-weight: 800;
+}
+
+.apply-copy {
+  margin-top: 16rpx;
+  color: var(--muted);
+  font-size: 25rpx;
+  line-height: 1.8;
+}
+
+.apply-reply {
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-button);
+  color: var(--brand);
+  background: var(--green-50);
+  font-size: 23rpx;
+  font-weight: 650;
+}
+
+.apply-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  margin: 22rpx 0;
+  padding: 24rpx;
+}
+
+.apply-actions .primary-btn,
+.apply-actions .secondary-btn {
+  width: 100%;
+  margin: 0;
+}
+
+.apply-note {
+  margin-top: 7rpx;
+  color: var(--muted);
+  font-size: 23rpx;
+  line-height: 1.7;
+}
+
+.apply-note {
+  margin-top: 18rpx;
+  text-align: center;
+}

@@ -1,0 +1,407 @@
+<view
+  class="custom-nav"
+  style="height: {{navTotalHeight}}px; padding-top: {{navStatusBarHeight}}px;"
+>
+  <view class="custom-nav__bar" style="height: {{navBarHeight}}px;">
+    <view class="custom-nav__brand">ZhiFlow 知序</view>
+  </view>
+</view>
+
+<view
+  wx:if="{{isDemo && isTeacher}}"
+  class="teacher-demo-cta"
+  style="top: {{navTotalHeight}}px;"
+  bindtap="openTeacherApply"
+  hover-class="teacher-demo-cta--pressed"
+  hover-stay-time="120"
+>
+  <text>想用自己的班级数据？点这里申请老师账号</text>
+  <text class="teacher-demo-cta__arrow">›</text>
+</view>
+
+<view
+  class="page tab-page home-page {{isTeacher ? 'home-page--teacher' : ''}} {{tabContentEntering ? 'motion-page-enter' : ''}}"
+  style="padding-top: {{homeTopPadding}}px;"
+>
+  <view class="home-skeleton skeleton-surface" wx:if="{{loading}}">
+    <view class="skeleton-heading">
+      <view class="skeleton-block skeleton-heading__title"></view>
+      <view class="skeleton-block skeleton-heading__avatar"></view>
+    </view>
+    <view class="skeleton-overview card">
+      <view class="skeleton-stat" wx:for="{{skeletonCards}}" wx:key="*this">
+        <view class="skeleton-block skeleton-stat__number"></view>
+        <view class="skeleton-block skeleton-stat__label"></view>
+      </view>
+    </view>
+    <view class="skeleton-section">
+      <view class="skeleton-block skeleton-section__title"></view>
+      <view class="skeleton-block skeleton-section__hint"></view>
+    </view>
+    <view class="skeleton-course card" wx:for="{{skeletonCards}}" wx:key="*this">
+      <view class="skeleton-block skeleton-course__time"></view>
+      <view class="skeleton-course__body">
+        <view class="skeleton-block skeleton-course__title"></view>
+        <view class="skeleton-block skeleton-course__line"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="home-content {{contentVisible ? 'home-content--visible' : ''}}" wx:else>
+    <view class="home-intro motion-list">
+      <view class="demo-banner motion-enter" wx:if="{{isDemo && !isTeacher}}">
+        体验模式：当前是独立审核假数据，只能查看，不能修改。
+      </view>
+      <view class="empty card motion-enter home-unbound" wx:if="{{guardianUnbound}}">
+        <image class="empty-icon" src="/assets/icons/mine.svg" mode="aspectFit"></image>
+        <view class="empty-title">还没有绑定孩子</view>
+        <view class="empty-hint">请让老师生成家长绑定码，再回到登录页完成绑定。</view>
+        <button class="empty-action" open-type="contact">联系老师或客服</button>
+      </view>
+
+      <block wx:else>
+      <view class="home-heading motion-enter">
+        <view>
+          <view class="home-eyebrow">{{spaceLabel}}</view>
+          <view class="home-greeting">{{greeting}}，{{user.display_name}}</view>
+          <view class="home-date">{{home.date_label}}</view>
+        </view>
+        <view class="avatar">{{avatar}}</view>
+      </view>
+
+      <view class="overview-bar card motion-enter" wx:if="{{isTeacher}}">
+        <view class="overview-item overview-item--primary">
+          <view class="overview-number">{{todayDisplay}}</view>
+          <view class="overview-label">今日课程</view>
+        </view>
+        <view class="overview-divider"></view>
+        <view class="overview-item">
+          <view class="overview-number overview-number--small">{{home.summary.today_pending}}</view>
+          <view class="overview-label">待确认</view>
+        </view>
+        <view class="overview-divider"></view>
+        <view class="overview-item">
+          <view class="overview-number overview-number--small">{{home.summary.month_class_lessons}}</view>
+          <view class="overview-label">本月班课</view>
+        </view>
+        <view class="overview-divider"></view>
+        <view class="overview-item">
+          <view class="overview-number overview-number--small">{{home.summary.month_one_lessons}}</view>
+          <view class="overview-label">本月一对一</view>
+        </view>
+      </view>
+
+      <view class="overview-bar card motion-enter" wx:else>
+        <view class="overview-item overview-item--primary">
+          <view class="overview-number">{{todayDisplay}}</view>
+          <view class="overview-label">今日课程</view>
+        </view>
+        <view class="overview-divider"></view>
+        <view class="overview-item">
+          <view class="overview-number overview-number--small">{{home.summary.today_pending}}</view>
+          <view class="overview-label">待上课</view>
+        </view>
+        <view class="overview-divider"></view>
+        <view class="overview-item">
+          <view class="overview-number overview-number--small">{{recentGrades.length}}</view>
+          <view class="overview-label">近期成绩</view>
+        </view>
+      </view>
+
+      <view class="low-hours-card card motion-enter" wx:if="{{home.low_hours && home.low_hours.length}}">
+        <view class="low-hours-head">
+          <view class="low-hours-title">一对一课时提醒</view>
+          <view class="low-hours-count">{{home.low_hours.length}} 位</view>
+        </view>
+        <view class="low-hours-row" wx:for="{{home.low_hours}}" wx:key="id">
+          <view class="low-hours-name">{{item.name}} · {{item.subject || '一对一'}}</view>
+          <view class="low-hours-remain">{{item.remain < 0 ? item.remain + ' 节' : '剩 ' + item.remain + ' 节'}}</view>
+        </view>
+        <view class="low-hours-hint" wx:if="{{isTeacher}}">请及时提醒家长安排续课</view>
+      </view>
+
+      <!-- 老师端：30秒新手上手清单（可收起） -->
+      <view class="onboard-card card motion-enter" wx:if="{{isTeacher && !guideDismissed}}">
+        <view class="onboard-head">
+          <view>
+            <view class="onboard-kicker">QUICK START · 新手指南</view>
+            <view class="onboard-title">3 步开启 ZhiFlow 知序教务</view>
+          </view>
+          <view class="onboard-close" bindtap="dismissGuide">收起 ×</view>
+        </view>
+        <view class="onboard-steps">
+          <view class="onboard-step tap-feedback" bindtap="quickAddStudents" hover-class="tap-feedback--pressed">
+            <view class="onboard-step__num">1</view>
+            <view class="onboard-step__body">
+              <view class="onboard-step__title">先按学校批量录入学生档案</view>
+              <view class="onboard-step__desc">点选学校与年级批量贴名单（每年 9 月自动升年级，初三/高三各自封顶）</view>
+            </view>
+            <view class="onboard-step__action">去录学生 ›</view>
+          </view>
+          <view class="onboard-step tap-feedback" bindtap="quickCreateClass" hover-class="tap-feedback--pressed">
+            <view class="onboard-step__num">2</view>
+            <view class="onboard-step__body">
+              <view class="onboard-step__title">创建班级并勾选已有学生入班</view>
+              <view class="onboard-step__desc">直接勾选已建档学生入班，并安排课程与课后反馈</view>
+            </view>
+            <view class="onboard-step__action">去建班 ›</view>
+          </view>
+          <view class="onboard-step tap-feedback" bindtap="openParentInviteGuide" hover-class="tap-feedback--pressed">
+            <view class="onboard-step__num">3</view>
+            <view class="onboard-step__body">
+              <view class="onboard-step__title">一键发绑定卡片给家长微信</view>
+              <view class="onboard-step__desc">免设密码自动生成绑定码与话术，家长点开卡片即可绑定</view>
+            </view>
+            <view class="onboard-step__action">去邀请 ›</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 家长端：30秒伴学指引卡（可收起） -->
+      <view class="onboard-card card motion-enter" wx:if="{{!isTeacher && !guideDismissed}}">
+        <view class="onboard-head">
+          <view>
+            <view class="onboard-kicker">PARENT GUIDE · 伴学指南</view>
+            <view class="onboard-title">30 秒看懂孩子学习动态</view>
+          </view>
+          <view class="onboard-close" bindtap="dismissGuide">知道了 ×</view>
+        </view>
+        <view class="onboard-steps">
+          <view class="onboard-step" bindtap="openCourses">
+            <view class="onboard-step__num">1</view>
+            <view class="onboard-step__body">
+              <view class="onboard-step__title">课表与课后点评自动合流</view>
+              <view class="onboard-step__desc">多位老师的课表汇总展示，点“查看课堂反馈”看老师点评</view>
+            </view>
+            <view class="onboard-step__action">看课表 ›</view>
+          </view>
+          <view class="onboard-step" bindtap="openGrades">
+            <view class="onboard-step__num">2</view>
+            <view class="onboard-step__body">
+              <view class="onboard-step__title">滑动折线看各科成绩与试卷</view>
+              <view class="onboard-step__desc">在成绩页按住折线左右滑动看得分率，点考试可看错题与答题卡</view>
+            </view>
+            <view class="onboard-step__action">看成绩 ›</view>
+          </view>
+        </view>
+      </view>
+
+      <view
+        wx:if="{{isGuardian && latestFeedback}}"
+        class="latest-feedback card motion-enter tap-feedback"
+        bindtap="openLatestFeedback"
+        hover-class="tap-feedback--pressed"
+        hover-stay-time="120"
+      >
+        <view class="latest-feedback__head">
+          <view class="latest-feedback__kicker">最新课堂反馈</view>
+          <view class="latest-feedback__link">查看全文 →</view>
+        </view>
+        <view class="latest-feedback__course">{{latestFeedback.course_label}}</view>
+        <view class="latest-feedback__content">{{latestFeedback.content_preview}}</view>
+        <view class="latest-feedback__time">
+          {{latestFeedback.course.date_label}}
+          <text wx:if="{{latestFeedback.course.time_label}}"> · {{latestFeedback.course.time_label}}</text>
+          · 老师发布
+        </view>
+      </view>
+
+      <view class="section-title motion-enter">
+        <view>
+          <view class="section-title__main">今天的课</view>
+          <view class="section-subtitle">{{!isTeacher && guardianTeachers.length > 1 ? '已自动汇总各科任课老师课表' : '按时间顺序排列'}}</view>
+        </view>
+        <view
+          class="section-link tap-feedback"
+          bindtap="openCourses"
+          hover-class="tap-feedback--pressed"
+        >查看课表 →</view>
+      </view>
+
+      <scroll-view
+        wx:if="{{!isTeacher && guardianTeachers.length > 1}}"
+        class="teacher-filter-scroll motion-enter"
+        scroll-x
+        scroll-with-animation="{{true}}"
+        show-scrollbar="{{false}}"
+      >
+        <view class="teacher-filter-row">
+          <view
+            class="teacher-chip {{teacherFilter === 'all' ? 'teacher-chip--active' : ''}}"
+            data-key="all"
+            bindtap="changeTeacherFilter"
+          >全部老师</view>
+          <view
+            wx:for="{{guardianTeachers}}"
+            wx:key="key"
+            wx:if="{{!item.hidden}}"
+            class="teacher-chip {{teacherFilter === item.key ? 'teacher-chip--active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="changeTeacherFilter"
+          >{{item.name}} · {{item.subject}}</view>
+        </view>
+      </scroll-view>
+      </block>
+    </view>
+
+    <block wx:if="{{!guardianUnbound}}">
+    <view class="course-list motion-list" wx:if="{{courses.length}}">
+      <view
+        class="course-card card motion-enter {{item.doneClass}}"
+        wx:for="{{courses}}"
+        wx:key="id"
+        hover-class="course-card--pressed"
+        hover-stay-time="120"
+      >
+        <view class="course-accent {{item.subjectClass}}"></view>
+        <view
+          class="course-tap"
+          data-id="{{item.id}}"
+          data-demo-feedback-id="{{item.demo_feedback_id}}"
+          data-feedback-status="{{item.feedback_status}}"
+          bindtap="openCourse"
+        >
+          <view class="course-time">
+            <view class="course-time__start">{{item.start}}</view>
+            <view class="course-time__line"></view>
+            <view class="course-time__end">{{item.end}}</view>
+          </view>
+          <view class="course-body">
+            <view class="course-row">
+              <view class="course-subject-tag {{item.subjectClass}}">{{item.subject || '未填写科目'}}</view>
+              <view class="status-pill {{item.statusClass}}">{{item.status}}</view>
+            </view>
+            <view class="course-target">{{item.target_name}}</view>
+            <view class="course-meta">
+              <text>{{item.target_type_label}}</text>
+              <text wx:if="{{!isTeacher && item.teacher_name}}"> · {{item.teacher_name}}</text>
+              <text wx:if="{{item.location && !isGuardian}}"> · {{item.location}}</text>
+            </view>
+            <view
+              wx:if="{{isTeacher && !isDemo && item.can_complete}}"
+              class="complete-btn"
+              data-id="{{item.id}}"
+              catchtap="completeCourse"
+              hover-class="complete-btn--pressed"
+              hover-stay-time="120"
+            >已上课</view>
+            <view
+              wx:if="{{isTeacher && !isDemo && item.status === '已上课'}}"
+              class="course-feedback-btn {{item.feedbackActionClass}}"
+              data-id="{{item.id}}"
+              catchtap="openFeedbackEditor"
+              hover-class="course-feedback-btn--pressed"
+              hover-stay-time="120"
+            >{{item.feedbackActionLabel}}</view>
+            <view
+              wx:if="{{isGuardian && item.feedback_status === 'published'}}"
+              class="course-feedback-btn course-feedback-btn--published"
+            >查看课堂反馈 →</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty card motion-enter" wx:else>
+      <image class="empty-icon" src="/assets/icons/courses.svg" mode="aspectFit"></image>
+      <view class="empty-title">今天没有课程安排</view>
+      <view class="empty-hint" wx:if="{{isTeacher}}">新老师可以先一键建班导入学生，也可以直接排课</view>
+      <view class="empty-actions" wx:if="{{isTeacher}}">
+        <button class="primary-btn empty-action-btn" bindtap="addCourse">＋ 安排新课程</button>
+        <button class="secondary-btn empty-action-btn" bindtap="quickCreateClass">一键建班并录学生</button>
+      </view>
+    </view>
+
+    <block wx:if="{{isDemo && demoPastCourses.length}}">
+      <view class="section-title">
+        <view>
+          <view class="section-title__main">已上过的课</view>
+          <view class="section-subtitle">与今天的待上课程对比，点进去可查看对应反馈</view>
+        </view>
+        <view class="demo-feedback-count">{{demoPastCourses.length}} 条反馈</view>
+      </view>
+      <view class="course-list demo-past-course-list">
+        <view
+          class="course-card demo-past-course card motion-enter"
+          wx:for="{{demoPastCourses}}"
+          wx:key="demo_feedback_id"
+        >
+          <view class="course-accent {{item.subjectClass}} course-accent-done"></view>
+          <view
+            class="course-tap"
+            data-id="{{item.id}}"
+            data-demo-feedback-id="{{item.demo_feedback_id}}"
+            data-feedback-status="{{item.feedback_status}}"
+            bindtap="openCourse"
+          >
+            <view class="course-time">
+              <view class="course-time__start">{{item.start}}</view>
+              <view class="course-time__line"></view>
+              <view class="course-time__end">{{item.end}}</view>
+            </view>
+            <view class="course-body">
+              <view class="course-row">
+                <view class="course-subject-tag {{item.subjectClass}}">{{item.subject}}</view>
+                <view class="status-pill {{item.statusClass}}">{{item.status}}</view>
+              </view>
+              <view class="course-target">{{item.target_name}}</view>
+              <view class="course-meta">
+                <text>{{item.target_type_label}}</text>
+                <text> · {{item.date_label}}</text>
+              </view>
+              <view class="course-feedback-btn course-feedback-btn--published">
+                查看这节课的反馈 →
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{!isTeacher}}">
+      <view class="section-title">
+        <view>
+          <view class="section-title__main">最近成绩</view>
+          <view class="section-subtitle">最近录入的考试成绩</view>
+        </view>
+        <view
+          class="section-link tap-feedback"
+          bindtap="openGrades"
+          hover-class="tap-feedback--pressed"
+        >全部成绩 →</view>
+      </view>
+      <view class="recent-grade-list motion-list" wx:if="{{recentGrades.length}}">
+        <view
+          class="recent-grade card motion-enter tap-feedback"
+          wx:for="{{recentGrades}}"
+          wx:key="exam_id"
+          data-id="{{item.exam_id}}"
+          bindtap="openGrade"
+          hover-class="tap-feedback--pressed"
+        >
+          <view>
+            <view class="recent-grade__name">{{item.name}}</view>
+            <view class="recent-grade__meta">{{item.exam_date}} · {{item.subject}}{{item.teacher_name ? ' · ' + item.teacher_name : ''}}</view>
+          </view>
+          <view class="recent-grade__score">{{item.score_text}}</view>
+        </view>
+      </view>
+      <view class="empty card motion-enter" wx:else>
+        <image class="empty-icon" src="/assets/icons/grades.svg" mode="aspectFit"></image>
+        <view class="empty-title">还没有成绩记录</view>
+        <view class="empty-hint">成绩录入后会自动出现在这里</view>
+      </view>
+    </block>
+      </block>
+
+    <view
+      wx:if="{{isTeacher && !isDemo && !guardianUnbound}}"
+      class="home-fab"
+      bindtap="addCourse"
+      hover-class="home-fab--pressed"
+      hover-stay-time="120"
+      aria-role="button"
+      aria-label="新增课程"
+    >＋</view>
+  </view>
+</view>

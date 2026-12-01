@@ -1,0 +1,92 @@
+.report-page {
+  padding-top: 24rpx;
+}
+
+.report-heading {
+  margin-bottom: 22rpx;
+}
+
+.report-kicker {
+  color: var(--brand);
+  font-size: 21rpx;
+  font-weight: 750;
+  letter-spacing: 3rpx;
+}
+
+.report-title {
+  margin-top: 8rpx;
+  color: var(--brand-ink);
+  font-size: 44rpx;
+  font-weight: 800;
+}
+
+.report-copy {
+  margin-top: 8rpx;
+  color: var(--muted);
+  font-size: 23rpx;
+  line-height: 1.6;
+}
+
+.report-loading {
+  padding: 100rpx 24rpx;
+  color: var(--muted);
+  text-align: center;
+}
+
+.report-skeleton {
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.report-skeleton__hero {
+  height: 150rpx;
+}
+
+.report-skeleton__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+}
+
+.report-skeleton__tile {
+  height: 112rpx;
+}
+
+.report-skeleton__chart {
+  height: 240rpx;
+}
+
+.report-skeleton__row {
+  height: 140rpx;
+}
+
+.canvas-frame {
+  overflow: hidden;
+  padding: 0;
+}
+
+.report-canvas {
+  display: block;
+  width: 690rpx;
+}
+
+.report-error {
+  margin-top: 20rpx;
+  padding: 28rpx;
+  color: #a34a4a;
+  text-align: center;
+  font-size: 24rpx;
+}
+
+.export-btn {
+  margin-top: 22rpx;
+}
+
+.report-hint {
+  margin-top: 12rpx;
+  color: var(--subtle);
+  text-align: center;
+  font-size: 20rpx;
+}

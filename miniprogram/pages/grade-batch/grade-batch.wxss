@@ -1,0 +1,148 @@
+.batch-page {
+  padding-top: 20rpx;
+  padding-bottom: calc(170rpx + env(safe-area-inset-bottom));
+}
+
+.batch-hero {
+  padding: 30rpx;
+  border-radius: var(--radius-card);
+  background: linear-gradient(145deg, #ffffff, #f0f8f3);
+  box-shadow: var(--shadow-card);
+}
+
+.batch-kicker {
+  color: var(--brand);
+  font-size: 22rpx;
+  font-weight: 750;
+  letter-spacing: 3rpx;
+}
+
+.batch-title {
+  margin-top: 8rpx;
+  color: var(--brand-ink);
+  font-size: 40rpx;
+  font-weight: 800;
+}
+
+.batch-meta,
+.batch-tip {
+  margin-top: 8rpx;
+  color: var(--muted);
+  font-size: 23rpx;
+}
+
+.batch-list {
+  margin-top: 20rpx;
+  overflow: hidden;
+}
+
+.batch-row {
+  display: flex;
+  align-items: center;
+  min-height: 116rpx;
+  padding: 18rpx 22rpx;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.batch-row:last-child {
+  border-bottom: 0;
+}
+
+.batch-index {
+  width: 42rpx;
+  color: var(--subtle);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.batch-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.batch-name {
+  color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 750;
+}
+
+.batch-sub {
+  margin-top: 5rpx;
+  color: var(--subtle);
+  font-size: 21rpx;
+}
+
+.batch-control {
+  width: 190rpx;
+  text-align: right;
+}
+
+.score-input {
+  width: 146rpx;
+  height: 62rpx;
+  margin-left: auto;
+  padding: 0 14rpx;
+  border-radius: var(--radius-button);
+  color: var(--brand-ink);
+  background: #f5f8f5;
+  text-align: center;
+  font-size: 31rpx;
+  font-weight: 800;
+}
+
+.status-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8rpx;
+  margin-top: 7rpx;
+}
+
+.status-chip {
+  padding: 5rpx 12rpx;
+  border-radius: var(--radius-pill);
+  color: var(--subtle);
+  background: #f0f3f1;
+  font-size: 19rpx;
+}
+
+.status-chip--active {
+  color: var(--brand);
+  background: var(--green-100);
+}
+
+.status-chip--absent {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.batch-footer {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 18rpx 32rpx calc(18rpx + env(safe-area-inset-bottom));
+  background: rgba(247, 250, 247, 0.96);
+  box-shadow: 0 -8rpx 24rpx rgba(25, 55, 35, 0.06);
+}
+
+.batch-dirty {
+  flex: 1;
+  color: var(--muted);
+  font-size: 24rpx;
+}
+
+.batch-save {
+  width: 250rpx;
+  height: 82rpx;
+}
+
+.loading-card {
+  margin-top: 20rpx;
+  padding: 80rpx 24rpx;
+  color: var(--muted);
+  text-align: center;
+}

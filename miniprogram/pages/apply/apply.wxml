@@ -1,0 +1,16 @@
+<view class="page apply-page">
+  <view class="apply-hero">
+    <view class="apply-kicker">老师内测</view>
+    <view class="apply-title">想开通老师账号</view>
+    <view class="apply-copy">联系客服说明使用需求，人工确认后会为你创建老师账号。当前不接在线支付。</view>
+    <view class="apply-reply">预计回复：{{replyTime}}</view>
+  </view>
+
+  <view class="apply-actions card">
+    <button class="primary-btn" open-type="contact">联系客服</button>
+    <button class="secondary-btn apply-copy-wechat" bindtap="copyWechat">复制微信号</button>
+  </view>
+
+  <view class="apply-note">请不要在咨询中发送密码、验证码或服务器密钥。</view>
+  <view class="safe-bottom"></view>
+</view>

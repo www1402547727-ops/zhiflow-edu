@@ -1,0 +1,30 @@
+<view class="page legal-page">
+  <view class="legal-kicker">ZhiFlow 知序</view>
+  <view class="legal-title">隐私政策</view>
+  <view class="legal-meta">版本 v1</view>
+
+  <view class="legal-card card">
+    <view class="legal-section">
+      <view class="legal-heading">我们收集什么</view>
+      <view class="legal-text">微信登录标识（OpenID）；老师、学生和家长的账号信息；课程、学生名单、考试成绩、课堂反馈；用户主动上传的试卷、答题卡、图片和 PDF；为保障安全产生的登录与审计记录。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">为什么使用</view>
+      <view class="legal-text">用于识别账号、展示本人或本人孩子的学习记录、保存老师发布的教学内容、处理账号绑定、排查故障和防止越权访问。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">谁可以查看</view>
+      <view class="legal-text">老师只能管理自己的教学数据；家长只能查看已绑定孩子的课程、成绩、试卷、答题卡和课堂反馈；平台管理员不能通过小程序读取任何老师的教学内容。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">存储与保留</view>
+      <view class="legal-text">业务数据存储在平台服务器。备份最长保留 30 天，超过后自动清理；人工迁移备份会单独标记并在确认不再需要后处理。账号停用不会自动删除历史教学记录。</view>
+    </view>
+    <view class="legal-section">
+      <view class="legal-heading">你的权利</view>
+      <view class="legal-text">如需更正账号信息、解除微信绑定、处理文件或咨询数据问题，可通过小程序客服联系平台。请勿在客服消息中发送密码、密钥或与学生无关的敏感信息。</view>
+    </view>
+  </view>
+  <button class="primary-btn privacy-contact" open-type="contact">联系客服</button>
+  <view class="safe-bottom"></view>
+</view>

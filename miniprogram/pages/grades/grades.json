@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "考试成绩",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "score-chart": "/components/score-chart/score-chart"
+  }
+}

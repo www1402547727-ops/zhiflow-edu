@@ -1,0 +1,77 @@
+<view class="page">
+  <view class="page-heading">
+    <view class="page-kicker">SCORE DETAIL</view>
+    <view class="page-title">{{student.name}}</view>
+    <view class="page-subtitle">{{exam.name}} · {{exam.subject}} · 满分 {{exam.full_score}}</view>
+  </view>
+
+  <view class="grade-state-card card" wx:if="{{loading}}">
+    <view class="grade-state-card__title">正在加载成绩</view>
+    <view>正在读取学生和考试信息，请稍候。</view>
+  </view>
+
+  <view class="grade-state-card card" wx:elif="{{loadError}}">
+    <view class="grade-state-card__title">成绩表单没有加载出来</view>
+    <view>{{loadError}}</view>
+    <button class="secondary-btn grade-state-card__button" bindtap="load">重新加载</button>
+  </view>
+
+  <view class="form-card card" wx:else>
+    <view class="form-grid">
+      <view class="form-group">
+        <view class="form-label">成绩状态</view>
+        <picker mode="selector" range="{{statuses}}" value="{{statusIndex}}" bindchange="chooseStatus">
+          <view class="form-picker">{{form.status}}</view>
+        </picker>
+      </view>
+      <view class="form-group">
+        <view class="form-label">分数</view>
+        <input class="form-input" type="digit" value="{{form.score}}" placeholder="{{form.status === '缺考' ? '缺考无需填写' : '输入分数'}}" placeholder-class="form-placeholder" data-field="score" bindinput="onInput" bindblur="onInput" />
+        <view class="form-help">填写分数后自动标记为“已录入”；没有成绩请选择“缺考”。</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">错题题号</view>
+      <input class="form-input" value="{{form.wrong_qs}}" placeholder="例如 8,12,15" placeholder-class="form-placeholder" data-field="wrong_qs" bindinput="onInput" bindblur="onInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">主要错因</view>
+      <textarea class="form-textarea" value="{{form.reasons}}" data-field="reasons" bindinput="onInput" bindblur="onInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">薄弱知识点</view>
+      <textarea class="form-textarea" value="{{form.knowledge}}" data-field="knowledge" bindinput="onInput" bindblur="onInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">试卷分析</view>
+      <textarea class="form-textarea analysis-input" value="{{form.note}}" data-field="note" bindinput="onInput" bindblur="onInput" maxlength="5000" />
+    </view>
+    <button class="primary-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存成绩与分析</button>
+  </view>
+
+  <block wx:if="{{!loading && !loadError}}">
+    <view class="section-title">
+      <view class="section-title__main">快速填写</view>
+      <view class="section-title__hint">粘贴后可直接保存，也会自动拆分到上方</view>
+    </view>
+    <view class="form-card card">
+      <view class="form-group">
+        <textarea
+          class="form-textarea parse-input"
+          value="{{parseText}}"
+          maxlength="5000"
+          placeholder="按“错题：… / 错因：… / 知识点：… / 分析：…”的格式粘贴"
+          placeholder-class="form-placeholder"
+          bindinput="onParseInput"
+          bindblur="onParseInput"
+        />
+        <view class="parse-input-meta">
+          <text>可粘贴完整分析，最多 5000 字</text>
+          <text>{{parseText.length}} / 5000</text>
+        </view>
+      </view>
+      <button class="secondary-btn" loading="{{parsing}}" disabled="{{parsing}}" bindtap="parseText">填入上方表单</button>
+    </view>
+  </block>
+  <view class="safe-bottom"></view>
+</view>

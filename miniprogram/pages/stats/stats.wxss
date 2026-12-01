@@ -1,0 +1,78 @@
+.month-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 24rpx;
+  margin-bottom: 18rpx;
+}
+
+.month-label {
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.month-value {
+  margin-top: 4rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.location-card {
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.location-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.location-name {
+  font-size: 31rpx;
+  font-weight: 750;
+}
+
+.location-meta,
+.settle-time {
+  margin-top: 7rpx;
+  color: var(--muted);
+  font-size: 23rpx;
+}
+
+.settle-pill {
+  flex-shrink: 0;
+  padding: 8rpx 15rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 650;
+}
+
+.settle-done {
+  color: var(--green-700);
+  background: var(--green-100);
+}
+
+.settle-changed {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.settle-pending {
+  color: #67716a;
+  background: #edf0ee;
+}
+
+.detail-count {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  color: var(--green-700);
+  background: var(--green-50);
+  font-size: 25rpx;
+  font-weight: 800;
+}

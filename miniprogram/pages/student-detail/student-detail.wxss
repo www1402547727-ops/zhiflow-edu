@@ -1,0 +1,385 @@
+.student-hero {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 28rpx;
+  border-radius: var(--radius-card);
+  color: var(--brand-ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.student-hero__avatar {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  color: var(--brand);
+  background: var(--green-100);
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.student-hero__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.student-hero__name {
+  color: var(--brand-ink);
+  font-size: 36rpx;
+  font-weight: 800;
+}
+
+.student-hero__meta,
+.student-hero__classes {
+  margin-top: 7rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.student-hero__edit {
+  padding: 12rpx 18rpx;
+  border-radius: var(--radius-button);
+  color: var(--brand);
+  background: var(--green-50);
+  font-size: 23rpx;
+}
+
+.report-entry {
+  margin-top: 16rpx;
+}
+
+.guardian-card {
+  padding: 24rpx;
+}
+
+.guardian-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.guardian-title {
+  color: #2d3c33;
+  font-size: 28rpx;
+  font-weight: 750;
+}
+
+.guardian-copy {
+  margin-top: 8rpx;
+  color: #7d8981;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.guardian-state {
+  flex: 0 0 auto;
+  padding: 8rpx 15rpx;
+  border-radius: 999rpx;
+  color: #7b8680;
+  background: #edf1ee;
+  font-size: 21rpx;
+  font-weight: 650;
+}
+
+.guardian-state-on {
+  color: var(--green-700);
+  background: var(--green-100);
+}
+
+.guardian-button {
+  margin-top: 20rpx;
+}
+
+.guardian-code-box {
+  margin-top: 20rpx;
+  padding: 22rpx;
+  border: 1rpx dashed #b9d4c3;
+  border-radius: 22rpx;
+  background: #f6faf7;
+}
+
+.guardian-code-label,
+.guardian-expire {
+  color: #7c8980;
+  font-size: 21rpx;
+}
+
+.guardian-code {
+  margin: 8rpx 0;
+  color: #174f34;
+  font-size: 38rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+}
+
+.guardian-actions {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.guardian-actions button {
+  flex: 1;
+}
+
+.tag-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  padding: 22rpx;
+}
+
+.data-tag {
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  color: var(--green-700);
+  background: var(--green-50);
+  font-size: 23rpx;
+}
+
+.detail-trend {
+  margin-bottom: 16rpx;
+  padding: 24rpx 18rpx 16rpx;
+}
+
+.detail-trend__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8rpx;
+}
+
+.detail-trend__title {
+  color: #2d3c33;
+  font-size: 28rpx;
+  font-weight: 750;
+}
+
+.detail-trend__hint {
+  color: #879189;
+  font-size: 21rpx;
+}
+
+.charge-card {
+  overflow: hidden;
+  padding: 0 24rpx 24rpx;
+}
+
+.charge-summary {
+  display: flex;
+  align-items: center;
+  margin: 0 -24rpx 6rpx;
+  padding: 24rpx;
+  background: linear-gradient(135deg, #f1f9f4 0%, #fbfdfb 100%);
+}
+
+.charge-summary__item {
+  min-width: 0;
+  flex: 1;
+}
+
+.charge-summary__label {
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.charge-summary__value {
+  margin-top: 6rpx;
+  color: var(--brand);
+  font-size: 42rpx;
+  font-weight: 800;
+}
+
+.charge-summary__value--unpaid {
+  color: #b56b12;
+}
+
+.charge-summary__meta {
+  margin-top: 2rpx;
+  color: var(--subtle);
+  font-size: 20rpx;
+}
+
+.charge-summary__divider {
+  width: 1rpx;
+  height: 78rpx;
+  margin: 0 28rpx;
+  background: var(--line);
+}
+
+.fee-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.fee-setting__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.fee-setting__title {
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 700;
+}
+
+.fee-setting__meta {
+  margin-top: 6rpx;
+  color: var(--muted);
+  font-size: 21rpx;
+}
+
+.fee-setting__action {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.fee-input-wrap {
+  display: flex;
+  align-items: center;
+  width: 152rpx;
+  height: 66rpx;
+  padding: 0 14rpx;
+  border-radius: var(--radius-button);
+  background: #f5f8f5;
+}
+
+.fee-input-prefix {
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.fee-input {
+  min-width: 0;
+  flex: 1;
+  color: var(--brand-ink);
+  font-size: 26rpx;
+  font-weight: 700;
+  text-align: right;
+}
+
+.fee-save {
+  width: 88rpx;
+  height: 66rpx;
+  padding: 0;
+  border-radius: var(--radius-button);
+  color: var(--brand);
+  background: var(--green-100);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.charge-list {
+  margin-top: 6rpx;
+}
+
+.charge-record {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.charge-record:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.charge-record__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.charge-record__head {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.charge-record__subject {
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 750;
+}
+
+.charge-status {
+  padding: 5rpx 12rpx;
+  border-radius: var(--radius-pill);
+  font-size: 19rpx;
+  font-weight: 650;
+}
+
+.charge-status--unpaid {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.charge-status--paid {
+  color: var(--brand);
+  background: var(--green-100);
+}
+
+.charge-status--waived {
+  color: #69766d;
+  background: #edf1ee;
+}
+
+.charge-record__meta,
+.charge-record__paid {
+  margin-top: 7rpx;
+  color: var(--muted);
+  font-size: 21rpx;
+  line-height: 1.45;
+}
+
+.charge-record__paid {
+  color: var(--subtle);
+  font-size: 19rpx;
+}
+
+.charge-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.charge-action,
+.charge-reset {
+  min-width: 126rpx;
+  height: 54rpx;
+  padding: 0 14rpx;
+  border-radius: var(--radius-button);
+  color: var(--muted);
+  background: #f1f4f2;
+  font-size: 20rpx;
+}
+
+.charge-action--primary {
+  color: #ffffff;
+  background: var(--brand);
+}
+
+.charge-reset {
+  flex: 0 0 auto;
+  min-width: 136rpx;
+}
+
+.charge-empty {
+  padding: 26rpx 0 4rpx;
+  color: var(--subtle);
+  font-size: 21rpx;
+  line-height: 1.6;
+  text-align: center;
+}

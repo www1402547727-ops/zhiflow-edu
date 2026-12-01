@@ -1,0 +1,42 @@
+<view class="page">
+  <view class="page-heading">
+    <view class="page-kicker">PROFILE</view>
+    <view class="page-title">编辑学生档案</view>
+    <view class="page-subtitle">修改档案不会影响历史课程、成绩和课时。</view>
+  </view>
+
+  <view class="form-card card" wx:if="{{!loading}}">
+    <view class="form-group">
+      <view class="form-label">姓名</view>
+      <input class="form-input" value="{{form.name}}" data-field="name" bindinput="onInput" />
+    </view>
+    <view class="form-grid">
+      <view class="form-group">
+        <view class="form-label">学校</view>
+        <input class="form-input" value="{{form.school}}" data-field="school" bindinput="onInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">年级</view>
+        <input class="form-input" value="{{form.grade}}" data-field="grade" bindinput="onInput" />
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">联系电话</view>
+      <input class="form-input" value="{{form.contact}}" data-field="contact" bindinput="onInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">状态</view>
+      <view class="filter-row">
+        <view class="filter-chip {{form.status === '在读' ? 'filter-chip-active' : ''}}" data-value="在读" bindtap="chooseStatus">在读</view>
+        <view class="filter-chip {{form.status === '停课' ? 'filter-chip-active' : ''}}" data-value="停课" bindtap="chooseStatus">停课</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">备注</view>
+      <textarea class="form-textarea" value="{{form.note}}" data-field="note" bindinput="onInput" maxlength="1200" />
+    </view>
+    <button class="primary-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存修改</button>
+  </view>
+  <view class="empty card" wx:elif="{{loading}}">正在加载…</view>
+  <view class="safe-bottom"></view>
+</view>

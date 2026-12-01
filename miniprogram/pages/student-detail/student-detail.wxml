@@ -1,0 +1,225 @@
+<view class="page detail-page">
+  <block wx:if="{{!loading}}">
+    <view class="student-hero">
+      <view class="student-hero__avatar">{{student.initial}}</view>
+      <view class="student-hero__main">
+        <view class="student-hero__name">{{student.name}}</view>
+        <view class="student-hero__meta">{{student.school || '未填学校'}} · {{student.grade || '未填年级'}} · {{student.status}}</view>
+        <view class="student-hero__classes">{{student.classesText}}</view>
+      </view>
+      <view class="student-hero__edit" bindtap="openEdit">编辑</view>
+    </view>
+
+    <view class="metric-grid">
+      <view class="metric-card card">
+        <view class="metric-value">{{grades.length}}</view>
+        <view class="metric-label">考试记录</view>
+      </view>
+      <view class="metric-card card">
+        <view class="metric-value">{{lessons.length}}</view>
+        <view class="metric-label">近期课程</view>
+      </view>
+    </view>
+
+    <button class="secondary-btn report-entry" bindtap="openSemesterReport">生成学期学习报告</button>
+
+    <block wx:if="{{classHoursSummary.by_class.length}}">
+      <view class="section-title">
+        <view class="section-title__main">班课课时统计</view>
+        <view class="section-title__hint">实上 {{classHoursSummary.attended_lessons}} 节 · 请假 {{classHoursSummary.leave_lessons}} 节</view>
+      </view>
+      <view class="list-card card">
+        <view class="list-row" wx:for="{{classHoursSummary.by_class}}" wx:key="class_id">
+          <view class="list-main">
+            <view class="list-title">{{item.class_name}}</view>
+            <view class="list-meta">{{item.subject || '班课'}} · 班级共上 {{item.total_lessons}} 节</view>
+          </view>
+          <view class="list-value">实上 {{item.attended_lessons}} 节{{item.leave_lessons ? '（请假 ' + item.leave_lessons + '）' : ''}}</view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{isTeacher && lessonCharge.one_to_one_students.length}}">
+      <view class="section-title">
+        <view class="section-title__main">一对一按次收款</view>
+        <view class="section-title__hint">完成一节课自动记一笔</view>
+      </view>
+      <view class="charge-card card">
+        <view class="charge-summary">
+          <view class="charge-summary__item">
+            <view class="charge-summary__label">待收</view>
+            <view class="charge-summary__value charge-summary__value--unpaid">
+              ¥{{lessonCharge.summary_unpaid_amount_text}}
+            </view>
+            <view class="charge-summary__meta">{{lessonCharge.summary.unpaid_count || 0}} 笔</view>
+          </view>
+          <view class="charge-summary__divider"></view>
+          <view class="charge-summary__item">
+            <view class="charge-summary__label">已收</view>
+            <view class="charge-summary__value">
+              ¥{{lessonCharge.summary_paid_amount_text}}
+            </view>
+            <view class="charge-summary__meta">{{lessonCharge.summary.paid_count || 0}} 笔</view>
+          </view>
+        </view>
+
+        <view
+          class="fee-setting"
+          wx:for="{{lessonCharge.one_to_one_students}}"
+          wx:key="id"
+          wx:for-item="one"
+          wx:for-index="index"
+        >
+          <view class="fee-setting__main">
+            <view class="fee-setting__title">{{one.subject || '一对一'}}默认单节价格</view>
+            <view class="fee-setting__meta">
+              待收 {{one.unpaid_count}} 笔 · ¥{{one.unpaid_amount_text}}
+            </view>
+          </view>
+          <view class="fee-setting__action">
+            <view class="fee-input-wrap">
+              <text class="fee-input-prefix">¥</text>
+              <input
+                class="fee-input"
+                type="digit"
+                value="{{one.default_fee_text}}"
+                data-index="{{index}}"
+                bindinput="onLessonFeeInput"
+              />
+            </view>
+            <button
+              class="fee-save"
+              data-index="{{index}}"
+              catchtap="saveLessonFee"
+            >保存</button>
+          </view>
+        </view>
+
+        <view class="charge-list" wx:if="{{lessonCharge.items.length}}">
+          <view
+            class="charge-record"
+            wx:for="{{lessonCharge.items}}"
+            wx:key="id"
+          >
+            <view class="charge-record__main">
+              <view class="charge-record__head">
+                <view class="charge-record__subject">{{item.subject}}</view>
+                <view class="charge-status {{item.status_class}}">{{item.status}}</view>
+              </view>
+              <view class="charge-record__meta">
+                {{item.lesson_date}} {{item.start}} · 记录金额 ¥{{item.amount_text}}
+              </view>
+              <view class="charge-record__paid" wx:if="{{item.paid_at}}">
+                处理时间 {{item.paid_at}}
+              </view>
+            </view>
+            <view class="charge-actions" wx:if="{{item.status === '未收'}}">
+              <button
+                class="charge-action charge-action--primary"
+                data-id="{{item.id}}"
+                catchtap="markChargePaid"
+              >确认收款</button>
+              <button
+                class="charge-action"
+                data-id="{{item.id}}"
+                catchtap="waiveCharge"
+              >免收</button>
+            </view>
+            <button
+              wx:else
+              class="charge-reset"
+              data-id="{{item.id}}"
+              catchtap="resetCharge"
+            >撤回为待收</button>
+          </view>
+        </view>
+        <view class="charge-empty" wx:else>确认一对一课程已上课后，这里会自动生成收款记录。</view>
+      </view>
+    </block>
+
+    <view class="section-title">
+      <view class="section-title__main">家长微信</view>
+      <view class="section-title__hint">邀请绑定</view>
+    </view>
+    <view class="guardian-card card">
+      <view class="guardian-head">
+        <view>
+          <view class="guardian-title">
+            {{guardian.bound ? '已绑定家长微信' : '邀请家长微信绑定'}}
+          </view>
+          <view class="guardian-copy">
+            {{guardian.bound ? '已有 ' + guardian.guardian_count + ' 个微信可以查看该学生。' : '一键生成专属绑定码并转发卡片给家长，家长点开即可完成绑定。'}}
+          </view>
+        </view>
+        <view class="guardian-state {{guardian.bound ? 'guardian-state-on' : ''}}">
+          {{guardian.bound ? '已绑定' : '未绑定'}}
+        </view>
+      </view>
+      <button
+        class="primary-btn guardian-button"
+        loading="{{inviteLoading}}"
+        disabled="{{inviteLoading}}"
+        bindtap="createGuardianInvite"
+      >
+        {{inviteLoading ? '正在生成…' : (guardian.bound ? '再生成一个家长绑定码' : '一键生成家长绑定码')}}
+      </button>
+      <view class="guardian-code-box accordion-enter" wx:if="{{inviteCode}}">
+        <view class="guardian-code-label">家长专属绑定码</view>
+        <view class="guardian-code">{{inviteCode}}</view>
+        <view class="guardian-expire">有效期至：{{inviteExpires}} · 转发下方卡片可免手输</view>
+        <view class="guardian-actions">
+          <button class="primary-btn" open-type="share">转发卡片给家长</button>
+          <button class="secondary-btn" bindtap="copyGuardianCode">复制微信通知话术</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-title">
+      <view class="section-title__main">成绩记录</view>
+    </view>
+    <view class="detail-trend card" wx:if="{{grades.length}}">
+      <view class="detail-trend__head">
+        <view class="detail-trend__title">成绩折线图</view>
+        <view class="detail-trend__hint">按得分率显示</view>
+      </view>
+      <score-chart items="{{grades}}"></score-chart>
+    </view>
+    <view class="list-card card" wx:if="{{grades.length}}">
+      <view class="list-row" wx:for="{{grades}}" wx:key="exam_id" data-id="{{item.exam_id}}" bindtap="openGrade">
+        <view class="list-main">
+          <view class="list-title">{{item.name}}</view>
+          <view class="list-meta">{{item.exam_date}} · {{item.subject}}</view>
+        </view>
+        <view class="list-value">{{item.score_text}}</view>
+        <view class="list-arrow">›</view>
+      </view>
+    </view>
+    <view class="empty card" wx:else>暂时没有成绩记录</view>
+
+    <view class="section-title">
+      <view class="section-title__main">薄弱知识点</view>
+    </view>
+    <view class="tag-card card" wx:if="{{weak_knowledge.length}}">
+      <text class="data-tag" wx:for="{{weak_knowledge}}" wx:key="name">
+        {{item.name}}{{item.count > 1 ? ' · ' + item.count + ' 次' : ''}}
+      </text>
+    </view>
+    <view class="empty card" wx:else>暂时没有足够的知识点记录</view>
+
+    <view class="section-title">
+      <view class="section-title__main">近期课程</view>
+    </view>
+    <view class="list-card card" wx:if="{{lessons.length}}">
+      <view class="list-row" wx:for="{{lessons}}" wx:key="id">
+        <view class="list-main">
+          <view class="list-title">{{item.subject || '课程'}}</view>
+          <view class="list-meta">{{item.plan_date}} {{item.start}} · {{item.location || '未填地点'}}</view>
+        </view>
+        <view class="status-pill {{item.attendance_status === '请假' ? 'status-pending' : (item.status === '已上课' ? 'status-done' : 'status-pending')}}">{{item.attendance_status === '请假' ? '请假（不扣课时）' : item.status}}</view>
+      </view>
+    </view>
+    <view class="empty card" wx:else>暂时没有课程记录</view>
+  </block>
+  <view class="empty card" wx:else>正在加载…</view>
+  <view class="safe-bottom"></view>
+</view>

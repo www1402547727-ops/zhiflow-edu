@@ -1,0 +1,39 @@
+.inline-input-row {
+  display: flex;
+  gap: 14rpx;
+}
+
+.inline-input-row .form-input {
+  flex: 1;
+}
+
+.compact-btn {
+  width: 150rpx;
+  height: 82rpx;
+  line-height: 82rpx;
+  font-size: 24rpx;
+}
+
+.picker-arrow {
+  float: right;
+  color: #a5afa8;
+}
+
+.hours-badge {
+  min-width: 76rpx;
+  padding: 12rpx 10rpx;
+  border-radius: 16rpx;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.hours-in {
+  color: var(--green-700);
+  background: var(--green-50);
+}
+
+.hours-out {
+  color: var(--amber);
+  background: var(--amber-bg);
+}

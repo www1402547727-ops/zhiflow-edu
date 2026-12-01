@@ -1,0 +1,22 @@
+[Unit]
+Description=Jiaowu Streamlit Web
+After=network.target
+
+[Service]
+Type=simple
+User=jiaowu
+Group=jiaowu
+WorkingDirectory=/opt/score_tracker_cloud
+EnvironmentFile=/etc/jiaowu/miniapp.env
+Environment=SCORE_TRACKER_STORAGE_MODE=local
+Environment=SCORE_TRACKER_DATA_ROOT=/srv/score_tracker/data
+ExecStart=/opt/score_tracker_cloud/.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/score_tracker/data /srv/score_tracker/server-backups
+
+[Install]
+WantedBy=multi-user.target

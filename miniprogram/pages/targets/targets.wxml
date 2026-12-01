@@ -1,0 +1,138 @@
+<view class="page targets-page">
+  <view class="page-heading motion-enter">
+    <view class="page-kicker">TEACHING TARGETS</view>
+    <view class="page-title">班级 · 一对一 · 地点</view>
+    <view class="page-subtitle">切换上方分类管理班级名单、一对一课时与常用教室。</view>
+  </view>
+
+  <view class="target-tabs motion-enter">
+    <view class="target-tabs__pill target-tabs__pill--{{activeTab}}"></view>
+    <view
+      class="target-tab {{activeTab === 'class' ? 'target-tab--active' : ''}}"
+      data-tab="class"
+      bindtap="switchTab"
+    >班级课 ({{classes.length}})</view>
+    <view
+      class="target-tab {{activeTab === 'one' ? 'target-tab--active' : ''}}"
+      data-tab="one"
+      bindtap="switchTab"
+    >一对一 ({{oneToOnes.length}})</view>
+    <view
+      class="target-tab {{activeTab === 'location' ? 'target-tab--active' : ''}}"
+      data-tab="location"
+      bindtap="switchTab"
+    >授课地点 ({{locations.length}})</view>
+  </view>
+
+  <view class="target-panel motion-page-enter" wx:if="{{activeTab === 'class'}}">
+    <button class="primary-btn section-add" data-type="class" bindtap="addTarget">＋ 新建班级（从学生名册勾选入班）</button>
+
+    <view class="target-card-list" wx:if="{{classes.length}}">
+      <view class="target-card card" wx:for="{{classes}}" wx:key="id">
+        <view class="target-card__top">
+          <view class="target-mark">
+            <image class="target-mark__svg" src="/assets/icons/icon-class.svg" mode="aspectFit"></image>
+          </view>
+          <view class="target-card__main" data-id="{{item.id}}" bindtap="openMembers">
+            <view class="target-card__title">{{item.name}}</view>
+            <view class="target-card__meta">
+              {{item.grade || '未设年级'}} · {{item.subject || '未设科目'}} · 共 {{item.members.length}} 名学生
+            </view>
+          </view>
+          <view class="target-pill-btn" data-id="{{item.id}}" catchtap="openMembers">管理名单</view>
+        </view>
+
+        <view class="target-members-preview" wx:if="{{item.memberPreview}}" data-id="{{item.id}}" bindtap="openMembers">
+          <text class="target-members-preview__label">本班学生：</text>
+          <text>{{item.memberPreview}}</text>
+        </view>
+        <view class="target-members-empty" wx:else data-id="{{item.id}}" bindtap="openMembers">
+          还没有添加本班学生，点击“管理名单”添加 ›
+        </view>
+
+        <view class="target-card__foot">
+          <view class="target-foot-link" data-id="{{item.id}}" catchtap="editClass">编辑班级信息 / 追加学生</view>
+          <view class="target-foot-link action-danger" data-id="{{item.id}}" data-name="{{item.name}}" data-type="class" catchtap="deleteTarget">删除</view>
+        </view>
+      </view>
+    </view>
+    <view class="empty card" wx:else>
+      <view class="empty-title">还没有创建班级</view>
+      <view class="empty-hint">点击上方按钮，一步完成建班与粘贴学生名单</view>
+    </view>
+  </view>
+
+  <view class="target-panel motion-page-enter" wx:elif="{{activeTab === 'one'}}">
+    <button class="primary-btn section-add" data-type="one" bindtap="addTarget">＋ 新增一对一学生</button>
+
+    <view class="target-card-list" wx:if="{{oneToOnes.length}}">
+      <view class="target-card card" wx:for="{{oneToOnes}}" wx:key="id">
+        <view class="target-card__top">
+          <view class="target-mark target-mark-one">
+            <image class="target-mark__svg" src="/assets/icons/icon-students.svg" mode="aspectFit"></image>
+          </view>
+          <view class="target-card__main">
+            <view class="target-card__title">{{item.name}}</view>
+            <view class="target-card__meta">
+              {{item.school || '未填学校'}} · {{item.grade || '未设年级'}} · {{item.subject || '未设科目'}} ·
+              <text class="target-hours-highlight">{{item.billing_mode === '按次' ? '按次结算' : (item.remain < 0 ? item.remain + ' 节' : '剩余 ' + item.remain + ' 节')}}</text>
+            </view>
+          </view>
+          <view
+            wx:if="{{item.billing_mode === '按次'}}"
+            class="target-pill-btn"
+            data-id="{{item.student_id}}"
+            catchtap="openStudent"
+          >按次收款</view>
+          <view
+            wx:else
+            class="target-pill-btn"
+            data-id="{{item.id}}"
+            catchtap="openHours"
+          >课时记录</view>
+        </view>
+
+        <view class="target-card__foot">
+          <view class="target-foot-link" data-id="{{item.id}}" catchtap="editOne">编辑一对一信息</view>
+          <view class="target-foot-link action-danger" data-id="{{item.id}}" data-name="{{item.name}}" data-type="one" catchtap="deleteTarget">删除</view>
+        </view>
+      </view>
+    </view>
+    <view class="empty card" wx:else>
+      <view class="empty-title">还没有一对一学生</view>
+      <view class="empty-hint">点击上方按钮添加第一位一对一学生</view>
+    </view>
+  </view>
+
+  <view class="target-panel motion-page-enter" wx:else>
+    <button class="primary-btn section-add" data-type="location" bindtap="addTarget">＋ 新增授课地点</button>
+
+    <view class="target-card-list" wx:if="{{locations.length}}">
+      <view class="target-card card" wx:for="{{locations}}" wx:key="id">
+        <view class="target-card__top">
+          <view class="target-mark target-mark-location">
+            <image class="target-mark__svg" src="/assets/icons/icon-location.svg" mode="aspectFit"></image>
+          </view>
+          <view class="target-card__main">
+            <view class="target-card__title">
+              {{item.name}}
+              <text class="location-state {{item.active ? 'location-state--on' : ''}}">{{item.active ? '启用中' : '已停用'}}</text>
+            </view>
+            <view class="target-card__meta">累计 {{item.total_lessons}} 节 · 班课 {{item.class_count}} · 一对一 {{item.one_count}}</view>
+          </view>
+          <view class="target-pill-btn" data-id="{{item.id}}" catchtap="editLocation">编辑</view>
+        </view>
+        <view class="target-card__foot">
+          <view class="target-foot-link" data-id="{{item.id}}" catchtap="editLocation">修改名称或启用状态</view>
+          <view class="target-foot-link action-danger" data-id="{{item.id}}" data-name="{{item.name}}" data-type="location" catchtap="deleteTarget">删除</view>
+        </view>
+      </view>
+    </view>
+    <view class="empty card" wx:else>
+      <view class="empty-title">还没有常用授课地点</view>
+      <view class="empty-hint">添加后可在排课时一键点选教室或校区</view>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

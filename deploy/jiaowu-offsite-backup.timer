@@ -1,0 +1,11 @@
+[Unit]
+Description=Upload the newest ZhiFlow backup every day
+
+[Timer]
+OnCalendar=*-*-* 04:10:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=20m
+Unit=jiaowu-offsite-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,138 @@
+.review-page {
+  padding-top: 20rpx;
+}
+
+.review-intro {
+  padding: 28rpx;
+}
+
+.review-intro__title {
+  color: var(--brand-ink);
+  font-size: 31rpx;
+  font-weight: 800;
+}
+
+.review-intro__text {
+  margin-top: 12rpx;
+  color: var(--muted);
+  font-size: 23rpx;
+  line-height: 1.7;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+
+.review-card {
+  padding: 26rpx;
+}
+
+.review-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.review-card__kind {
+  color: var(--brand);
+  font-size: 22rpx;
+  font-weight: 750;
+}
+
+.review-card__kind--guardian {
+  color: #3e83c2;
+}
+
+.review-card__name {
+  margin-top: 7rpx;
+  color: var(--brand-ink);
+  font-size: 26rpx;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.review-card__status {
+  flex-shrink: 0;
+  padding: 7rpx 16rpx;
+  border-radius: 999rpx;
+  color: #8a5a14;
+  background: #fbf1dd;
+  font-size: 19rpx;
+}
+
+.review-card__meta {
+  margin-top: 12rpx;
+  color: var(--subtle);
+  font-size: 20rpx;
+}
+
+.review-card__warning {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  border-radius: 20rpx;
+  color: #a23d3d;
+  background: #faeaea;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.review-card__view {
+  height: 68rpx;
+  margin-top: 18rpx;
+  line-height: 68rpx;
+  font-size: 22rpx;
+}
+
+.review-card__reason {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 130rpx;
+  margin-top: 18rpx;
+  padding: 20rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 20rpx;
+  color: var(--ink);
+  background: #f9fbf9;
+  font-size: 23rpx;
+  line-height: 1.6;
+}
+
+.review-card__actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+
+.review-card__button {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  font-size: 23rpx;
+}
+
+.review-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+
+.review-skeleton {
+  height: 300rpx;
+  background: linear-gradient(90deg, #edf2ee 25%, #f8faf8 50%, #edf2ee 75%);
+  background-size: 300% 100%;
+  animation: review-shimmer 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes review-shimmer {
+  0% {
+    transform: translateX(-6%);
+  }
+  100% {
+    transform: translateX(6%);
+  }
+}

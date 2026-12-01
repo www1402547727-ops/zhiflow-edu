@@ -1,0 +1,20 @@
+[Unit]
+Description=Jiaowu Miniapp API
+After=network.target
+
+[Service]
+Type=simple
+User=jiaowu
+Group=jiaowu
+WorkingDirectory=/opt/score_tracker_cloud
+EnvironmentFile=/etc/jiaowu/miniapp.env
+ExecStart=/opt/score_tracker_cloud/.venv/bin/python /opt/score_tracker_cloud/miniapp_api/server.py --db /srv/score_tracker/data/scores.db --data-root /srv/score_tracker/data --platform-db /srv/score_tracker/data/platform.db --roster /srv/score_tracker/data/teachers.json --host 127.0.0.1 --port 8787
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/score_tracker/data /srv/score_tracker/server-backups
+
+[Install]
+WantedBy=multi-user.target

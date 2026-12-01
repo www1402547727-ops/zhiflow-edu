@@ -1,0 +1,277 @@
+<view class="login-page">
+  <view class="glow glow-one"></view>
+  <view class="glow glow-two"></view>
+
+  <view class="brand">
+    <view class="brand-mark" bindtap="onBrandTap">序</view>
+    <view>
+      <view class="brand-title">ZhiFlow 知序</view>
+      <view class="brand-subtitle">课程与成绩，随时掌握</view>
+    </view>
+  </view>
+
+  <view class="login-card">
+    <block wx:if="{{!bindRequired && !selectRequired}}">
+      <view class="login-heading">欢迎使用</view>
+      <view class="login-caption">新老师点微信即可免费开通；家长与已有账号直接进</view>
+
+      <button
+        class="primary-btn login-main-btn"
+        loading="{{wechatLoading}}"
+        disabled="{{loading || wechatLoading}}"
+        bindtap="wechatLogin"
+      >
+        {{wechatLoading ? '正在连接微信…' : '微信一键登录'}}
+      </button>
+      <view class="wechat-hero-note">无需提前申请 · 老师开通后数据独立保密</view>
+
+      <view class="login-divider">或使用账号密码登录</view>
+
+      <view class="field">
+        <view class="field-label">账号</view>
+        <input
+          class="field-input"
+          value="{{username}}"
+          placeholder="请输入账号"
+          placeholder-class="placeholder"
+          bindinput="onUsername"
+          confirm-type="next"
+        />
+      </view>
+
+      <view class="field">
+        <view class="field-label">密码</view>
+        <input
+          class="field-input"
+          value="{{password}}"
+          password
+          placeholder="请输入密码"
+          placeholder-class="placeholder"
+          bindinput="onPassword"
+          confirm-type="done"
+          bindconfirm="submit"
+        />
+      </view>
+
+      <button
+        class="secondary-action account-login-btn"
+        loading="{{loading}}"
+        disabled="{{loading || wechatLoading}}"
+        bindtap="submit"
+      >
+        {{loading ? '正在登录…' : '账号密码登录'}}
+      </button>
+
+      <view class="demo-entry">
+        <view class="demo-caption">第一次使用？先用审核假数据看看</view>
+        <view class="demo-actions">
+          <button
+            class="demo-btn"
+            data-role="teacher"
+            loading="{{demoLoading === 'teacher'}}"
+            disabled="{{loading || wechatLoading || demoLoading}}"
+            bindtap="enterDemo"
+          >体验老师端</button>
+          <button
+            class="demo-btn demo-btn--parent"
+            data-role="parent"
+            loading="{{demoLoading === 'parent'}}"
+            disabled="{{loading || wechatLoading || demoLoading}}"
+            bindtap="enterDemo"
+          >体验家长端</button>
+        </view>
+        <view class="demo-note">体验数据完全独立，只能查看，不能修改正式内容</view>
+      </view>
+
+      <block wx:if="{{showServerEntry}}">
+        <view class="server-toggle" bindtap="toggleServer">
+          <text>{{showServer ? '收起服务器设置' : '服务器设置'}}</text>
+          <text class="chevron">{{showServer ? '⌃' : '⌄'}}</text>
+        </view>
+
+        <view class="field server-field" wx:if="{{showServer}}">
+          <view class="field-label">API 地址</view>
+          <input
+            class="field-input"
+            value="{{apiBase}}"
+            placeholder="例如 http://127.0.0.1:8787"
+            placeholder-class="placeholder"
+            bindinput="onApiBase"
+          />
+          <view class="field-help">开发者工具通常使用 127.0.0.1；真机调试填写电脑局域网地址。</view>
+        </view>
+      </block>
+    </block>
+
+    <view class="bind-panel" wx:if="{{bindRequired}}">
+      <view class="bind-header">
+        <view class="bind-title">首次微信登录，请选择身份</view>
+        <view class="bind-caption">新老师可一键免费开通专属教务空间；家长请输入老师发来的绑定码。</view>
+      </view>
+
+      <view class="teacher-register-card {{bindCode ? 'bind-order-2' : 'bind-order-1'}}">
+        <view class="guardian-title">我是老师 · 免费开启工作台</view>
+        <view class="guardian-caption">一键创建独立老师空间，马上排课、录成绩、发课堂反馈，之后点微信即可免密直进。</view>
+        <view class="field teacher-name-field">
+          <view class="field-label">您的称呼（选填）</view>
+          <input
+            class="field-input"
+            value="{{teacherDisplayName}}"
+            maxlength="20"
+            placeholder="例如：王老师（不填也可直接进）"
+            placeholder-class="placeholder"
+            bindinput="onTeacherDisplayName"
+            confirm-type="done"
+            bindconfirm="registerWechatTeacher"
+          />
+        </view>
+        <button
+          class="primary-btn login-main-btn"
+          loading="{{wechatLoading}}"
+          disabled="{{loading || wechatLoading}}"
+          bindtap="registerWechatTeacher"
+        >
+          {{wechatLoading ? '正在开通…' : '微信一键开通并进入'}}
+        </button>
+      </view>
+
+      <view class="guardian-card {{bindCode ? 'bind-order-1' : 'bind-order-2'}}">
+        <view class="guardian-title">家长绑定孩子</view>
+        <view class="guardian-caption">输入老师发给您的 10 位绑定码。</view>
+        <view class="field">
+          <view class="field-label">绑定码</view>
+          <input
+            class="field-input code-input"
+            value="{{bindCode}}"
+            maxlength="11"
+            placeholder="例如 ABCDE-23456"
+            placeholder-class="placeholder"
+            bindinput="onBindCode"
+          />
+        </view>
+        <button
+          class="secondary-action"
+          loading="{{wechatLoading}}"
+          disabled="{{wechatLoading}}"
+          bindtap="previewGuardianInvite"
+        >
+          {{wechatLoading ? '正在验证…' : '验证绑定码'}}
+        </button>
+
+        <view class="invite-preview" wx:if="{{invitePreview}}">
+          <view class="invite-student">{{invitePreview.student_name}}</view>
+          <view class="invite-meta">
+            {{invitePreview.grade || '未填年级'}}{{invitePreview.school ? ' · ' + invitePreview.school : ''}}
+          </view>
+          <view class="invite-teacher">老师：{{invitePreview.teacher_name || '未填写'}}</view>
+
+          <view
+            class="profile-picker"
+            wx:if="{{invitePreview.requires_profile_choice && !createNewChild}}"
+          >
+            <view class="field-label">绑定到哪个孩子</view>
+            <picker
+              mode="selector"
+              range="{{profileLabels}}"
+              value="{{profileIndex}}"
+              bindchange="onProfileChange"
+            >
+              <view class="picker-value">{{selectedProfileLabel || '请选择孩子'}}</view>
+            </picker>
+          </view>
+
+          <view class="switch-row" wx:if="{{invitePreview.can_create_new}}">
+            <view>
+              <view class="switch-title">这是我另一个孩子</view>
+              <view class="switch-caption">打开后会新建一个孩子档案，不会合并到已有孩子。</view>
+            </view>
+            <switch checked="{{createNewChild}}" color="#176b45" bindchange="onToggleCreateNew" />
+          </view>
+
+          <button
+            class="primary-btn login-btn"
+            loading="{{wechatLoading}}"
+            disabled="{{wechatLoading}}"
+            bindtap="acceptGuardianInvite"
+          >
+            {{wechatLoading ? '正在绑定…' : '确认绑定并登录'}}
+          </button>
+        </view>
+      </view>
+
+      <view class="account-bind-section">
+        <view class="account-bind-toggle" bindtap="toggleAccountBind">
+          {{showAccountBind ? '收起已有老师账号绑定' : '已有老师账号？使用账号密码绑定微信'}}
+        </view>
+
+        <view class="account-bind-panel" wx:if="{{showAccountBind}}">
+          <view class="field">
+            <view class="field-label">现有账号</view>
+            <input
+              class="field-input"
+              value="{{bindUsername}}"
+              placeholder="老师账号"
+              placeholder-class="placeholder"
+              bindinput="onBindUsername"
+            />
+          </view>
+          <view class="field">
+            <view class="field-label">现有密码</view>
+            <input
+              class="field-input"
+              value="{{bindPassword}}"
+              password
+              placeholder="请输入密码"
+              placeholder-class="placeholder"
+              bindinput="onBindPassword"
+              confirm-type="done"
+              bindconfirm="bindWechat"
+            />
+          </view>
+          <button
+            class="secondary-action"
+            loading="{{wechatLoading}}"
+            disabled="{{wechatLoading}}"
+            bindtap="bindWechat"
+          >
+            {{wechatLoading ? '正在绑定…' : '绑定并登录'}}
+          </button>
+        </view>
+
+        <view class="bind-cancel" bindtap="cancelWechatBind">返回其他登录方式</view>
+      </view>
+    </view>
+
+    <view class="bind-panel" wx:if="{{selectRequired}}">
+      <view class="bind-title">请选择要查看的身份</view>
+      <view class="bind-caption">这个微信绑定了多个孩子或老师，请选择本次要进入的账号。</view>
+      <button
+        class="choice-card"
+        wx:for="{{accountChoices}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        disabled="{{wechatLoading}}"
+        bindtap="selectAccount"
+      >
+        <view class="choice-title">{{item.title}}</view>
+        <view class="choice-subtitle">{{item.subtitle || '账号'}}</view>
+        <view class="choice-arrow">›</view>
+      </button>
+      <view class="bind-cancel" bindtap="cancelWechatBind">取消</view>
+    </view>
+
+    <view class="error-box" wx:if="{{error}}">{{error}}</view>
+  </view>
+
+  <view class="login-footer">
+    <view class="login-links">
+      <text bindtap="openAgreement">用户协议</text>
+      <text>·</text>
+      <text bindtap="openPrivacy">隐私政策</text>
+      <text>·</text>
+      <text bindtap="openApply">机构合作</text>
+    </view>
+    <button class="contact-btn" open-type="contact">联系客服</button>
+    <view>课程安排和成绩数据以老师发布为准</view>
+  </view>
+</view>

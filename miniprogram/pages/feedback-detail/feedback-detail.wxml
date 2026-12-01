@@ -1,0 +1,62 @@
+<view class="page feedback-detail-page">
+  <view class="detail-heading">
+    <view class="detail-kicker">课堂反馈</view>
+    <view class="detail-title">{{course ? (course.subject || '本节课') : '课堂反馈'}}</view>
+    <view class="detail-meta">查看这次课对应的反馈内容</view>
+  </view>
+
+  <view class="detail-loading card" wx:if="{{loading}}">
+    <view class="skeleton-block detail-loading__title"></view>
+    <view class="skeleton-block detail-loading__line"></view>
+    <view class="skeleton-block detail-loading__line"></view>
+    <view class="skeleton-block detail-loading__line detail-loading__line--short"></view>
+  </view>
+
+  <block wx:elif="{{feedback}}">
+    <view class="course-context card" wx:if="{{course}}">
+      <view class="course-context__head">
+        <view class="course-context__label">对应课程</view>
+        <view class="course-context__type">
+          {{course.target_type_label || '课程'}}
+        </view>
+      </view>
+      <view class="course-context__title">
+        {{course.subject || '本节课'}}
+        <text wx:if="{{course.target_name}}"> · {{course.target_name}}</text>
+      </view>
+      <view class="course-context__when">
+        {{course.date_label}}
+        <text wx:if="{{course.time_label}}"> · {{course.time_label}}</text>
+      </view>
+    </view>
+
+    <view class="feedback-paper card">
+      <view class="feedback-paper__head">
+        <view class="feedback-paper__label">课堂反馈</view>
+        <button
+          wx:if="{{isTeacher && feedback.status === 'published'}}"
+          class="share-feedback"
+          open-type="share"
+        >转发给家长</button>
+      </view>
+      <view class="feedback-paper__content">{{feedback.content}}</view>
+    </view>
+
+    <view class="detail-footer">
+      <view class="detail-footer__published">
+        发布于 {{feedback.published_at}}
+      </view>
+      <view
+        class="detail-footer__updated"
+        wx:if="{{feedback.updated_after_publish}}"
+      >老师已更新内容</view>
+    </view>
+  </block>
+
+  <view class="empty card" wx:else>
+    <view class="empty-title">暂时没有课堂反馈</view>
+    <view class="empty-hint">{{error || '老师发布后会显示在这里'}}</view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

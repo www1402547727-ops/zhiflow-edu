@@ -1,0 +1,42 @@
+.grade-state-card {
+  padding: 48rpx var(--space-5);
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.75;
+}
+
+.grade-state-card__title {
+  margin-bottom: 10rpx;
+  color: var(--text);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.grade-state-card__button {
+  margin-top: 28rpx;
+}
+
+.analysis-input {
+  min-height: 260rpx;
+}
+
+.form-help {
+  margin-top: 8rpx;
+  color: var(--subtle);
+  font-size: 21rpx;
+  line-height: 1.55;
+}
+
+.parse-input {
+  min-height: 320rpx;
+  line-height: 1.65;
+}
+
+.parse-input-meta {
+  display: flex;
+  margin-top: 10rpx;
+  justify-content: space-between;
+  gap: 16rpx;
+  color: var(--subtle);
+  font-size: 20rpx;
+}

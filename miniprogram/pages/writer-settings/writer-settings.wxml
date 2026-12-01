@@ -1,0 +1,158 @@
+<view class="page writer-page">
+  <view class="hero-card motion-enter">
+    <view class="hero-card__halo hero-card__halo--one"></view>
+    <view class="hero-card__halo hero-card__halo--two"></view>
+    <view class="hero-kicker">WRITER STUDIO · 个人配置</view>
+    <view class="hero-title">接口与反馈模板</view>
+    <view class="hero-sub">仅保存在你自己的账号下，直接调用你填的接口，生成第几次课反馈。</view>
+  </view>
+
+  <view class="glass-card motion-enter">
+    <view class="card-head">
+      <view class="card-title">个人撰写接口配置</view>
+      <view class="status-pill status-done" wx:if="{{settings.has_api_key}}">已配置密钥</view>
+      <view class="status-pill status-muted" wx:else>未配置</view>
+    </view>
+
+    <view class="preset-label">快捷填入常见接口格式：</view>
+    <view class="preset-row">
+      <view
+        class="preset-chip {{activePreset === 'relay' ? 'preset-chip--active' : ''}}"
+        data-preset="relay"
+        bindtap="applyPreset"
+      >通用中转接口</view>
+      <view
+        class="preset-chip {{activePreset === 'qwen' ? 'preset-chip--active' : ''}}"
+        data-preset="qwen"
+        bindtap="applyPreset"
+      >通义千问(直连)</view>
+      <view
+        class="preset-chip {{activePreset === 'deepseek' ? 'preset-chip--active' : ''}}"
+        data-preset="deepseek"
+        bindtap="applyPreset"
+      >DeepSeek(直连)</view>
+    </view>
+
+    <view class="field-group">
+      <view class="field-label">接口地址 (Base URL)</view>
+      <input
+        class="field-input"
+        value="{{baseUrl}}"
+        placeholder="例如：https://你的中转域名/v1"
+        bindinput="onBaseUrlInput"
+      />
+    </view>
+
+    <view class="field-group">
+      <view class="field-label">
+        API Key
+        <text class="field-hint" wx:if="{{settings.has_api_key}}">（当前已存 {{settings.api_key_masked}}，留空则保持不变）</text>
+      </view>
+      <input
+        class="field-input"
+        password="true"
+        value="{{apiKey}}"
+        placeholder="{{settings.has_api_key ? '如需更换请输入新的 API Key' : '请输入你自己的 API Key'}}"
+        bindinput="onApiKeyInput"
+      />
+    </view>
+
+    <view class="field-group">
+      <view class="field-label">模型名称 (Model)</view>
+      <input
+        class="field-input"
+        value="{{modelName}}"
+        placeholder="如需识图请填支持视觉的模型，如 qwen-vl-max"
+        bindinput="onModelNameInput"
+      />
+    </view>
+
+    <view class="btn-row">
+      <button
+        class="secondary-btn btn-half"
+        loading="{{testing}}"
+        disabled="{{testing || savingSettings}}"
+        bindtap="testSettings"
+      >测试连通性</button>
+      <button
+        class="primary-btn btn-half"
+        loading="{{savingSettings}}"
+        disabled="{{savingSettings || testing}}"
+        bindtap="saveSettings"
+      >保存接口配置</button>
+    </view>
+  </view>
+
+  <view class="glass-card motion-enter">
+    <view class="card-head">
+      <view class="card-title">我的反馈模板（{{templates.length}} 套）</view>
+      <view class="link-action" bindtap="startNewTemplate">＋ 新建模板</view>
+    </view>
+
+    <view class="tpl-list">
+      <view
+        class="tpl-item {{editingId === item.id ? 'tpl-item--active' : ''}}"
+        wx:for="{{templates}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="selectTemplate"
+      >
+        <view class="tpl-item__head">
+          <view class="tpl-item__name">{{item.name}}</view>
+          <view class="tpl-item__badges">
+            <text class="status-pill status-done" wx:if="{{item.is_default}}">默认</text>
+            <text
+              class="tpl-del"
+              wx:if="{{templates.length > 1}}"
+              data-id="{{item.id}}"
+              catchtap="deleteTemplate"
+            >删除</text>
+          </view>
+        </view>
+        <view class="tpl-item__preview">{{item.prompt_body}}</view>
+      </view>
+    </view>
+
+    <view class="editor-box">
+      <view class="field-group">
+        <view class="field-label">{{editingId ? '编辑模板名称' : '新建模板名称'}}</view>
+        <input
+          class="field-input"
+          value="{{tplName}}"
+          maxlength="40"
+          placeholder="例如：日常课后点评、一对一突破"
+          bindinput="onTplNameInput"
+        />
+      </view>
+
+      <view class="field-label">模板内容与结构要求（点击下方变量自动插入）：</view>
+      <view class="var-row">
+        <view class="var-chip" data-key="lesson" bindtap="insertVar">＋ 课次</view>
+        <view class="var-chip" data-key="student" bindtap="insertVar">＋ 学生姓名</view>
+        <view class="var-chip" data-key="subject" bindtap="insertVar">＋ 科目</view>
+        <view class="var-chip" data-key="date" bindtap="insertVar">＋ 日期</view>
+      </view>
+      <textarea
+        class="tpl-textarea"
+        value="{{tplBody}}"
+        maxlength="2000"
+        placeholder="写下你希望生成的板块结构、字数和语气要求..."
+        bindinput="onTplBodyInput"
+      ></textarea>
+
+      <view class="default-row" bindtap="toggleTplDefault">
+        <view class="check-box {{tplIsDefault ? 'check-box--on' : ''}}">{{tplIsDefault ? '✓' : ''}}</view>
+        <text class="default-text">设为课堂反馈页默认模板</text>
+      </view>
+
+      <button
+        class="primary-btn"
+        loading="{{savingTemplate}}"
+        disabled="{{savingTemplate}}"
+        bindtap="saveTemplate"
+      >{{editingId ? '保存模板修改' : '添加为新模板'}}</button>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

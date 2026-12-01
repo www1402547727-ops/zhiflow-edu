@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "学生详情",
+  "usingComponents": {
+    "score-chart": "/components/score-chart/score-chart"
+  }
+}

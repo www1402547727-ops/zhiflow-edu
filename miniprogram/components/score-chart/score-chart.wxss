@@ -1,0 +1,21 @@
+.score-chart {
+  position: relative;
+  width: 100%;
+  min-height: 360rpx;
+}
+
+.score-chart__canvas {
+  width: 100%;
+  height: 360rpx;
+  display: block;
+}
+
+.score-chart__empty {
+  position: absolute;
+  top: 148rpx;
+  right: 0;
+  left: 0;
+  color: #8b9a94;
+  text-align: center;
+  font-size: 24rpx;
+}

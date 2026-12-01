@@ -1,0 +1,167 @@
+<view class="page manage-page">
+  <view class="page-heading motion-enter">
+    <view class="page-kicker">TEACHING WORKBENCH</view>
+    <view class="page-title">教务工作台</view>
+    <view class="page-subtitle">快速建班、批量导入学生名单，管理课时、考试与家长绑定。</view>
+  </view>
+
+  <view class="overview-card card motion-enter">
+    <view class="overview-card__head">
+      <view class="overview-card__title">本月课时概览</view>
+      <view class="overview-card__tag">{{dashboard.month.label || '本月统计'}}</view>
+    </view>
+    <view class="overview-strip">
+      <view class="overview-cell overview-cell--primary">
+        <view class="overview-cell__val">{{dashboard.month.total_lessons}}</view>
+        <view class="overview-cell__lab">已完成课时</view>
+      </view>
+      <view class="overview-sep"></view>
+      <view class="overview-cell">
+        <view class="overview-cell__val {{dashboard.overdue_count ? 'overview-cell__val--warn' : ''}}">{{dashboard.overdue_count}}</view>
+        <view class="overview-cell__lab">待确认</view>
+      </view>
+      <view class="overview-sep"></view>
+      <view class="overview-cell">
+        <view class="overview-cell__val">{{dashboard.month.class_lessons}}</view>
+        <view class="overview-cell__lab">本月班课</view>
+      </view>
+      <view class="overview-sep"></view>
+      <view class="overview-cell">
+        <view class="overview-cell__val">{{dashboard.month.one_lessons}}</view>
+        <view class="overview-cell__lab">本月一对一</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="quick-setup card motion-enter">
+    <view class="quick-setup__head">
+      <view>
+        <view class="quick-setup__badge">快捷开班</view>
+        <view class="quick-setup__title">一步建班 · 批量导入学生</view>
+        <view class="quick-setup__desc">支持直接粘贴微信群接龙或名单，建班的同时自动创建学生档案并入班。</view>
+      </view>
+    </view>
+    <view class="quick-setup__actions">
+      <button
+        class="primary-btn quick-setup__btn"
+        data-url="/pages/target-edit/target-edit?type=class"
+        bindtap="openPage"
+      >＋ 一键建班并录学生</button>
+      <button
+        class="secondary-btn quick-setup__btn"
+        data-url="/pages/target-edit/target-edit?type=one"
+        bindtap="openPage"
+      >＋ 新增一对一学生</button>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">班级与学生档案</view>
+  </view>
+
+  <view class="core-grid motion-enter">
+    <view
+      class="core-card card tap-feedback"
+      data-url="/pages/targets/targets"
+      bindtap="openPage"
+      hover-class="tap-feedback--pressed"
+    >
+      <view class="core-card__top">
+        <view class="core-icon core-icon--teal">
+          <image class="icon-svg" src="/assets/icons/icon-class.svg" mode="aspectFit"></image>
+        </view>
+        <view class="core-card__arrow">›</view>
+      </view>
+      <view class="core-card__title">班级 · 一对一 · 地点</view>
+      <view class="core-card__meta">{{counts.classes}} 个班级 · {{counts.oneToOnes}} 位一对一</view>
+    </view>
+
+    <view
+      class="core-card card tap-feedback"
+      data-url="/pages/students/students"
+      bindtap="openPage"
+      hover-class="tap-feedback--pressed"
+    >
+      <view class="core-card__top">
+        <view class="core-icon core-icon--blue">
+          <image class="icon-svg" src="/assets/icons/icon-students.svg" mode="aspectFit"></image>
+        </view>
+        <view class="core-card__arrow">›</view>
+      </view>
+      <view class="core-card__title">全部学生名册</view>
+      <view class="core-card__meta">共 {{counts.students}} 人 · 批量添加与分班</view>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">教学与账号工具</view>
+  </view>
+
+  <view class="tool-list card motion-enter">
+    <view class="tool-row tap-feedback" data-url="/pages/exams/exams" bindtap="openPage" hover-class="tap-feedback--pressed">
+      <view class="tool-icon tool-icon--violet">
+        <image class="icon-svg" src="/assets/icons/icon-exam.svg" mode="aspectFit"></image>
+      </view>
+      <view class="tool-body">
+        <view class="tool-title">考试与成绩管理</view>
+        <view class="tool-desc">创建考试、设置分类、批量录入或解析成绩</view>
+      </view>
+      <view class="tool-arrow">›</view>
+    </view>
+
+    <view class="tool-row tap-feedback" data-url="/pages/stats/stats" bindtap="openPage" hover-class="tap-feedback--pressed">
+      <view class="tool-icon tool-icon--amber">
+        <image class="icon-svg" src="/assets/icons/icon-stats.svg" mode="aspectFit"></image>
+      </view>
+      <view class="tool-body">
+        <view class="tool-title">授课课时统计</view>
+        <view class="tool-desc">按月汇总班课、一对一与各授课地点课时</view>
+      </view>
+      <view class="tool-arrow">›</view>
+    </view>
+
+    <view class="tool-row tap-feedback" data-url="/pages/accounts/accounts" bindtap="openPage" hover-class="tap-feedback--pressed">
+      <view class="tool-icon tool-icon--teal">
+        <image class="icon-svg" src="/assets/icons/icon-bind.svg" mode="aspectFit"></image>
+      </view>
+      <view class="tool-body">
+        <view class="tool-title">家长绑定与学生账号</view>
+        <view class="tool-desc">生成家长微信绑定码，或管理学生登录密码</view>
+      </view>
+      <view class="tool-arrow">›</view>
+    </view>
+
+    <view class="tool-row tap-feedback" data-url="/pages/password/password" bindtap="openPage" hover-class="tap-feedback--pressed">
+      <view class="tool-icon tool-icon--slate">
+        <image class="icon-svg" src="/assets/icons/icon-lock.svg" mode="aspectFit"></image>
+      </view>
+      <view class="tool-body">
+        <view class="tool-title">账号安全设置</view>
+        <view class="tool-desc">修改当前老师账号的登录密码</view>
+      </view>
+      <view class="tool-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="section-title">
+    <view class="section-title__main">一对一课时预警</view>
+    <view class="section-title__hint">{{dashboard.low_hours.length}} 人需续课</view>
+  </view>
+
+  <view class="list-card card motion-enter" wx:if="{{dashboard.low_hours.length}}">
+    <view class="list-row" wx:for="{{dashboard.low_hours}}" wx:key="id">
+      <view class="low-hours-mark">{{item.remain}}</view>
+      <view class="list-main">
+        <view class="list-title">{{item.name}}</view>
+        <view class="list-meta">{{item.subject || '未填写科目'}} · 已用 {{item.used}} 节</view>
+      </view>
+      <view class="low-hours-label">{{item.remain < 0 ? item.remain + ' 节' : '剩 ' + item.remain + ' 节'}}</view>
+    </view>
+  </view>
+  <view class="low-hours-ok card motion-enter" wx:else>
+    <view class="low-hours-ok__dot"></view>
+    <text>当前所有一对一学生课时充足（均大于 3 节）</text>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

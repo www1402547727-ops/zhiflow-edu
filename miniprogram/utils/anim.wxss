@@ -1,0 +1,170 @@
+button,
+.tap-feedback {
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform var(--motion-press) var(--motion-curve),
+    opacity var(--motion-press) var(--motion-curve),
+    box-shadow var(--motion-press) var(--motion-curve);
+}
+
+button:active,
+.tap-feedback:active,
+.tap-feedback--pressed {
+  opacity: 0.92;
+  transform: scale(0.978);
+}
+
+.motion-page-enter {
+  animation: motion-page-enter var(--motion-switch) var(--motion-curve) both;
+}
+
+.motion-enter {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: motion-card-enter var(--motion-enter) var(--motion-curve) backwards;
+  will-change: transform, opacity;
+}
+
+.accordion-enter {
+  animation: motion-accordion-enter 220ms var(--motion-curve) both;
+  transform-origin: top center;
+}
+
+.sheet-mask-enter {
+  animation: motion-page-enter 200ms var(--motion-curve) both;
+}
+
+.sheet-panel-enter {
+  animation: motion-sheet-up 280ms var(--motion-curve) both;
+}
+
+.motion-list > .motion-enter:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.motion-list > .motion-enter:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.motion-list > .motion-enter:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.motion-list > .motion-enter:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.motion-list > .motion-enter:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.motion-list > .motion-enter:nth-child(6) {
+  animation-delay: 200ms;
+}
+
+.motion-list > .motion-enter:nth-child(7) {
+  animation-delay: 240ms;
+}
+
+.motion-list > .motion-enter:nth-child(8) {
+  animation-delay: 280ms;
+}
+
+.motion-list > .motion-enter:nth-child(9) {
+  animation-delay: 320ms;
+}
+
+.motion-list > .motion-enter:nth-child(10) {
+  animation-delay: 360ms;
+}
+
+.motion-list > .motion-enter:nth-child(11) {
+  animation-delay: 400ms;
+}
+
+.motion-list > .motion-enter:nth-child(12) {
+  animation-delay: 440ms;
+}
+
+.skeleton-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-surface::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.62);
+  content: "";
+  filter: blur(14px);
+  pointer-events: none;
+  transform: translate3d(-100%, 0, 0);
+  animation: skeleton-sweep 1200ms var(--motion-curve) infinite;
+}
+
+.skeleton-block {
+  border-radius: var(--radius-button);
+  background: #eaf0eb;
+}
+
+@keyframes motion-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6rpx, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes motion-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14rpx, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes motion-accordion-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10rpx, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes motion-sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48rpx, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes skeleton-sweep {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}

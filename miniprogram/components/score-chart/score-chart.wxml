@@ -1,0 +1,13 @@
+<view class="score-chart">
+  <canvas
+    class="score-chart__canvas"
+    type="2d"
+    id="scoreTrend"
+    disable-scroll="true"
+    bindtouchstart="onTouchStart"
+    catchtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+    bindtouchcancel="onTouchEnd"
+  ></canvas>
+  <view class="score-chart__empty" wx:if="{{!hasData}}">还没有可绘制的成绩</view>
+</view>

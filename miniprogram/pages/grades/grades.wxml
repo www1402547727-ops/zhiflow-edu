@@ -1,0 +1,633 @@
+<view class="page tab-page grades-page {{tabContentEntering ? 'motion-page-enter' : ''}}">
+  <block wx:if="{{loading}}">
+    <view class="grade-skeleton__heading skeleton-block skeleton-surface"></view>
+    <view class="grade-skeleton__hero card">
+      <view class="grade-skeleton__line grade-skeleton__line--short skeleton-block skeleton-surface"></view>
+      <view class="grade-skeleton__score skeleton-block skeleton-surface"></view>
+      <view class="grade-skeleton__line skeleton-block skeleton-surface"></view>
+    </view>
+    <view class="grade-skeleton__chart card">
+      <view class="grade-skeleton__line grade-skeleton__line--short skeleton-block skeleton-surface"></view>
+      <view class="grade-skeleton__plot skeleton-block skeleton-surface"></view>
+    </view>
+    <view class="grade-skeleton__row card skeleton-block skeleton-surface"></view>
+    <view class="grade-skeleton__row card skeleton-block skeleton-surface"></view>
+  </block>
+
+  <block wx:else>
+  <view class="grades-heading grades-heading--row motion-enter" wx:if="{{isTeacher}}">
+    <view>
+      <view class="grades-heading__eyebrow">EXAM OVERVIEW</view>
+      <view class="grades-heading__title">考试成绩</view>
+      <view class="grades-heading__desc">按学校聚焦查看录分进度与均分表现</view>
+    </view>
+    <view class="exam-manage-glass-pill tap-feedback" bindtap="openExams">＋ 管理考试 ›</view>
+  </view>
+
+  <view class="grade-mode motion-enter" wx:if="{{isTeacher}}">
+    <view class="grade-mode__pill grade-mode__pill--{{mode}}"></view>
+    <view
+      class="grade-mode__item {{mode === 'exams' ? 'grade-mode__item-active' : ''}}"
+      data-mode="exams"
+      bindtap="changeMode"
+      hover-class="grade-mode__item--pressed"
+      hover-stay-time="120"
+    >按考试</view>
+    <view
+      class="grade-mode__item {{mode === 'student' ? 'grade-mode__item-active' : ''}}"
+      data-mode="student"
+      bindtap="changeMode"
+      hover-class="grade-mode__item--pressed"
+      hover-stay-time="120"
+    >按学生</view>
+    <view
+      class="grade-mode__item {{mode === 'class' ? 'grade-mode__item-active' : ''}}"
+      data-mode="class"
+      bindtap="changeMode"
+      hover-class="grade-mode__item--pressed"
+      hover-stay-time="120"
+    >按班级</view>
+  </view>
+
+  <view class="grade-mode-panel" wx:if="{{!isTeacher || mode === 'exams'}}">
+    <view
+      class="latest-score-card card motion-enter"
+      wx:if="{{!isTeacher && latestGrade}}"
+      data-id="{{latestGrade.exam_id}}"
+      bindtap="openDetail"
+      hover-class="latest-score-card--pressed"
+      hover-stay-time="120"
+    >
+      <view class="latest-score-card__head">
+        <view class="latest-score-card__title">
+          {{latestGrade.name}} · {{latestGrade.subject}}
+        </view>
+        <view
+          class="trend-badge trend-badge--{{latestGrade.deltaTone}}"
+          wx:if="{{latestGrade.deltaText}}"
+        >{{latestGrade.deltaText}}</view>
+      </view>
+
+      <view class="latest-score-card__body">
+        <view class="latest-score-number">{{latestScoreDisplay}}</view>
+        <view class="latest-score-full">/ {{latestGrade.full_score_text}} 分</view>
+        <view class="latest-rate">
+          <view class="latest-rate__value">{{latestRateDisplay}}%</view>
+          <view class="latest-rate__label">得分率</view>
+        </view>
+      </view>
+
+      <view class="weakness-strip">
+        <view class="weakness-strip__main">
+          <text class="weakness-strip__label">薄弱点：</text>
+          <text class="weakness-strip__value">{{latestGrade.weakText}}</text>
+          <text class="weakness-strip__dot">·</text>
+          <text>{{latestGrade.wrongText}}</text>
+        </view>
+        <view class="weakness-strip__arrow">查看分析 ›</view>
+      </view>
+    </view>
+
+    <scroll-view class="subject-scroll subject-scroll--top" scroll-x scroll-with-animation="{{true}}" show-scrollbar="{{false}}" wx:if="{{!isTeacher && subjects.length > 1}}">
+      <view class="subject-row">
+        <view
+          class="subject-chip {{subjectFilter === item ? 'subject-chip-active' : ''}}"
+          wx:for="{{subjects}}"
+          wx:key="*this"
+          data-value="{{item}}"
+          bindtap="changeSubject"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="trend-card card student-trend-card motion-enter" wx:if="{{!isTeacher && visibleItems.length}}">
+      <view class="trend-card__head">
+        <view>
+          <view class="trend-card__kicker">SCORE TREND</view>
+          <view class="trend-card__title">{{subjectFilter === '全部' ? '成绩趋势' : subjectFilter + '成绩趋势'}}</view>
+          <view class="trend-card__subtitle">不同满分统一按得分率折算比较</view>
+        </view>
+        <view class="trend-card__badge">{{studentChartStats.recordedCount}} 次记录</view>
+      </view>
+
+      <view class="trend-stats-strip">
+        <view class="trend-stat-cell">
+          <view class="trend-stat-cell__value">{{studentChartStats.averageRateText}}</view>
+          <view class="trend-stat-cell__label">平均得分率</view>
+        </view>
+        <view class="trend-stat-divider"></view>
+        <view class="trend-stat-cell">
+          <view class="trend-stat-cell__value trend-stat-cell__value--highlight">{{studentChartStats.bestRateText}}</view>
+          <view class="trend-stat-cell__label">最高得分率</view>
+        </view>
+        <view class="trend-stat-divider"></view>
+        <view class="trend-stat-cell">
+          <view class="trend-stat-cell__value">{{studentChartStats.latestText}}</view>
+          <view class="trend-stat-cell__label">最近一次</view>
+        </view>
+      </view>
+
+      <view class="trend-card__plot">
+        <score-chart items="{{visibleItems}}"></score-chart>
+      </view>
+
+      <view class="trend-card__foot">
+        <view class="trend-card__foot-dot"></view>
+        <text>按住折线左右滑动，可查看每次考试分数与得分率</text>
+      </view>
+    </view>
+
+    <view class="section-title" wx:if="{{!isTeacher}}">
+      <view class="section-title__main">考试记录</view>
+      <view class="section-title__hint">{{visibleItems.length}} 场</view>
+    </view>
+
+    <view class="school-stage-wrap motion-enter" wx:if="{{isTeacher && schoolGroups.length}}">
+      <!-- 学年归档切换栏（只有 1 个学年时自动隐藏） -->
+      <scroll-view
+        class="year-archive-scroll"
+        scroll-x
+        scroll-with-animation="{{true}}"
+        show-scrollbar="{{false}}"
+        wx:if="{{showAcademicYearBar}}"
+      >
+        <view class="year-archive-row">
+          <view
+            class="year-glass-chip {{activeAcademicYear === yr.key ? 'year-glass-chip--active' : ''}}"
+            wx:for="{{academicYearTabs}}"
+            wx:key="key"
+            wx:for-item="yr"
+            data-year="{{yr.key}}"
+            bindtap="selectAcademicYear"
+          >
+            <text>{{yr.label}}</text>
+            <text class="year-glass-chip__tag" wx:if="{{yr.archived}}">归档</text>
+            <text class="year-glass-chip__cnt">{{yr.count}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 往年归档提示条 -->
+      <view class="archive-freeze-banner" wx:if="{{activeAcademicYearArchived}}">
+        历史学年归档 · 已自动冻结往期名单，当时所有学生成绩、错题与试卷仍可随时查看
+      </view>
+
+      <!-- 顶部毛玻璃学校胶囊栏 + 全部学校九宫格抽屉按钮 -->
+      <view class="school-nav-bar">
+        <scroll-view class="school-pill-scroll" scroll-x scroll-with-animation="{{true}}" show-scrollbar="{{false}}">
+          <view class="school-pill-row">
+            <view
+              class="school-glass-chip {{activeSchoolKey === group.key ? 'school-glass-chip--active' : ''}}"
+              wx:for="{{schoolGroups}}"
+              wx:key="key"
+              wx:for-item="group"
+              data-key="{{group.key}}"
+              bindtap="selectSchool"
+            >
+              <text>{{group.school}}</text>
+              <text class="school-glass-chip__count">{{group.count}}</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view
+          class="school-drawer-trigger {{showSchoolDrawer ? 'school-drawer-trigger--open' : ''}}"
+          bindtap="toggleSchoolDrawer"
+        >⊞ 全部</view>
+      </view>
+
+      <!-- 毛玻璃双列学校快选抽屉 -->
+      <view class="school-glass-drawer accordion-enter" wx:if="{{showSchoolDrawer}}">
+        <view
+          class="school-drawer-item {{activeSchoolKey === group.key ? 'school-drawer-item--active' : ''}}"
+          wx:for="{{schoolGroups}}"
+          wx:key="key"
+          wx:for-item="group"
+          data-key="{{group.key}}"
+          bindtap="selectSchool"
+        >
+          <view class="school-drawer-item__name">{{group.school}}</view>
+          <view class="school-drawer-item__meta">{{group.count}} 场</view>
+        </view>
+      </view>
+
+      <!-- 翡翠渐变 + 毛玻璃 · 当前学校焦点主舞台卡（内含单科锁定 + 年级分段） -->
+      <view class="school-hero-stage" wx:if="{{activeSchoolGroup && activeStageMeta}}">
+        <view class="school-hero-stage__glow"></view>
+        <view class="school-hero-stage__glow school-hero-stage__glow--bottom"></view>
+        <view class="school-hero-stage__top">
+          <view class="school-hero-stage__info">
+            <view class="school-hero-stage__title">{{activeSchoolGroup.school}}</view>
+            <view class="school-hero-stage__sub">{{activeStageMeta.subSummaryText}}</view>
+          </view>
+          <view class="school-hero-stage__stats">
+            <view class="hero-glass-stat">
+              <view class="hero-glass-stat__value">{{activeStageMeta.examCount}}场</view>
+              <view class="hero-glass-stat__label">当前科目</view>
+            </view>
+            <view class="hero-glass-stat">
+              <view class="hero-glass-stat__value">{{activeStageMeta.averageRateText}}</view>
+              <view class="hero-glass-stat__label">平均得分率</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="school-hero-stage__bottom">
+          <!-- 左侧：多科时锁定单科切换；单科时自动精简展示 -->
+          <view class="hero-subject-seg" wx:if="{{!activeStageMeta.singleSubject}}">
+            <view
+              class="hero-subject-seg__item {{activeSubjectKey === subj.subject ? 'hero-subject-seg__item--active' : ''}}"
+              wx:for="{{activeStageMeta.subjectTabs}}"
+              wx:key="subject"
+              wx:for-item="subj"
+              data-subject="{{subj.subject}}"
+              bindtap="selectSchoolSubject"
+            >
+              <text>{{subj.subject}}</text>
+              <text class="hero-subject-seg__cnt">{{subj.count}}</text>
+            </view>
+          </view>
+          <view class="hero-single-tag" wx:else>
+            {{activeStageMeta.subjectLabel}}{{activeStageMeta.singleGrade && activeStageMeta.singleGradeLabel !== '未设置年级' ? ' · ' + activeStageMeta.singleGradeLabel : ''}}
+          </view>
+
+          <!-- 右侧：多年级时显示轻量年级胶囊；单年级且多科时精简展示 -->
+          <view class="hero-grade-pills" wx:if="{{!activeStageMeta.singleGrade}}">
+            <view
+              class="hero-grade-pill {{activeGradeFilter === gradeTab ? 'hero-grade-pill--active' : ''}}"
+              wx:for="{{activeStageMeta.gradeTabs}}"
+              wx:key="*this"
+              wx:for-item="gradeTab"
+              data-grade="{{gradeTab}}"
+              bindtap="selectSchoolGrade"
+            >{{gradeTab === '全部' ? '全年级' : gradeTab}}</view>
+          </view>
+          <view
+            class="hero-single-tag"
+            wx:elif="{{!activeStageMeta.singleSubject && activeStageMeta.singleGradeLabel !== '未设置年级'}}"
+          >仅 {{activeStageMeta.singleGradeLabel}}</view>
+        </view>
+      </view>
+
+      <!-- 排法 ②：考试类型毛玻璃快筛胶囊条（只有 1 类考试时自动隐藏） -->
+      <scroll-view
+        class="category-filter-scroll"
+        scroll-x
+        scroll-with-animation="{{true}}"
+        show-scrollbar="{{false}}"
+        wx:if="{{activeStageMeta && activeStageMeta.showCategoryBar}}"
+      >
+        <view class="category-filter-row">
+          <view
+            class="category-glass-chip {{activeCategoryFilter === cat.key ? 'category-glass-chip--active' : ''}}"
+            wx:for="{{activeCategoryTabs}}"
+            wx:key="key"
+            wx:for-item="cat"
+            data-category="{{cat.key}}"
+            bindtap="selectExamCategory"
+          >
+            <view
+              class="category-glass-chip__dot category-glass-chip__dot--{{cat.tone}}"
+              wx:if="{{cat.tone !== 'all'}}"
+            ></view>
+            <text>{{cat.label}}</text>
+            <text class="category-glass-chip__cnt">{{cat.count}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 呼吸感毛玻璃悬浮考试卡列表（大考深翡翠印章 / 小测浅薄荷印章） -->
+      <view class="float-exam-list motion-list">
+        <view
+          class="float-exam-card {{exam.isMajorExam ? 'float-exam-card--major' : ''}} motion-enter tap-feedback"
+          wx:for="{{activeSchoolExams}}"
+          wx:for-item="exam"
+          wx:key="id"
+          data-id="{{exam.id}}"
+          bindtap="openDetail"
+          hover-class="float-exam-card--pressed"
+          hover-stay-time="120"
+        >
+          <view class="float-exam-stamp {{exam.isMajorExam ? 'float-exam-stamp--deep' : 'float-exam-stamp--mint'}}">
+            <view class="float-exam-stamp__month">{{exam.month}}</view>
+            <view class="float-exam-stamp__day">{{exam.day}}</view>
+          </view>
+
+          <view class="float-exam-mid">
+            <view class="float-exam-title-row">
+              <view class="float-exam-title">{{exam.displayTitle}}</view>
+              <view
+                class="float-exam-badge"
+                wx:if="{{activeStageMeta && activeStageMeta.showGradeBadge && exam.gradeLabel !== '未设置年级'}}"
+              >{{exam.gradeLabel}}</view>
+              <view
+                class="float-exam-cat-tag float-exam-cat-tag--{{exam.isMajorExam ? 'major' : 'quiz'}}"
+                wx:if="{{exam.showCategoryTag}}"
+              >{{exam.categoryLabel}}</view>
+            </view>
+            <view class="float-exam-prog-row">
+              <view class="float-exam-prog-track">
+                <view
+                  class="float-exam-prog-fill {{exam.isComplete ? '' : 'float-exam-prog-fill--amber'}}"
+                  style="width: {{exam.progressPercent}}%;"
+                ></view>
+              </view>
+              <view class="float-exam-prog-text {{exam.isComplete ? '' : 'float-exam-prog-text--amber'}}">
+                {{exam.progressText}}
+              </view>
+            </view>
+          </view>
+
+          <view class="float-exam-right">
+            <view class="float-exam-avg-line" wx:if="{{exam.hasAverage}}">
+              <text class="float-exam-avg-num">{{exam.averageNumberText}}</text>
+              <text class="float-exam-avg-unit">分</text>
+            </view>
+            <view class="float-exam-avg-empty" wx:else>待录分</view>
+            <view class="float-exam-full">满分 {{exam.full_score}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="exam-tone-legend" wx:if="{{activeSchoolExams.length}}">
+        <view class="exam-tone-legend__items">
+          <view class="exam-tone-legend__item">
+            <view class="exam-tone-swatch exam-tone-swatch--deep"></view>
+            <text>期中/期末/月考</text>
+          </view>
+          <view class="exam-tone-legend__item">
+            <view class="exam-tone-swatch exam-tone-swatch--mint"></view>
+            <text>周测/单元测</text>
+          </view>
+        </view>
+        <text>共 {{activeSchoolExams.length}} 场</text>
+      </view>
+    </view>
+
+    <view class="exam-list card motion-list" wx:elif="{{!isTeacher && visibleItems.length}}">
+      <view
+        class="exam-card motion-enter tap-feedback"
+        wx:for="{{visibleItems}}"
+        wx:key="id"
+        data-id="{{item.exam_id}}"
+        bindtap="openDetail"
+        hover-class="exam-row--pressed"
+        hover-stay-time="120"
+      >
+        <view class="exam-top">
+          <view class="exam-date-block">
+            <view class="exam-month">{{item.month}}</view>
+            <view class="exam-day">{{item.day}}</view>
+          </view>
+          <view class="exam-main">
+            <view class="exam-name">{{item.name}}</view>
+            <view class="exam-meta">{{item.subject}}{{item.teacher_name ? ' · ' + item.teacher_name : ''}} · 满分 {{item.full_score}}</view>
+          </view>
+          <view class="exam-arrow">›</view>
+        </view>
+
+        <view class="student-score-row">
+          <view class="student-score-note">
+            {{item.has_score ? '满分 ' + item.full_score_text : item.status}}
+          </view>
+          <view class="student-score-block">
+            <view class="{{item.has_score ? 'exam-score-value' : 'exam-score-empty'}}">{{item.score_text}}</view>
+            <view class="exam-score-rate" wx:if="{{item.has_score}}">{{item.rate_text}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty card" wx:else>
+      <image class="empty-icon" src="/assets/icons/grades.svg" mode="aspectFit"></image>
+      <view class="empty-title">当前筛选下没有考试</view>
+      <view class="empty-hint">{{isTeacher ? '老师在网页端录入考试后，这里会自动显示。' : '老师录入成绩后，刷新页面就能看到。'}}</view>
+      <button class="empty-action" wx:if="{{isTeacher}}" bindtap="openExams">管理考试</button>
+    </view>
+  </view>
+
+  <view class="grade-mode-panel" wx:elif="{{mode === 'class'}}">
+    <view class="section-title">
+      <view class="section-title__main">班级成绩趋势</view>
+      <view class="section-title__hint">按班级查看</view>
+    </view>
+
+    <view class="student-picker-card card">
+      <view class="student-picker-card__label">选择班级</view>
+      <picker
+        mode="selector"
+        range="{{classNames}}"
+        value="{{classIndex < 0 ? 0 : classIndex}}"
+        bindchange="changeClass"
+        disabled="{{!classNames.length}}"
+      >
+        <view class="student-picker">
+          <view class="student-picker__main">
+            <view class="student-picker__name">
+              {{selectedClass ? selectedClass.name : (classNames.length ? '点这里选择班级' : '还没有班级')}}
+            </view>
+            <view class="student-picker__meta" wx:if="{{selectedClass}}">
+              {{selectedClass.metaText}}
+            </view>
+          </view>
+          <view class="student-picker__arrow">›</view>
+        </view>
+      </picker>
+      <view class="student-picker-card__hint">按班级平均得分率统计</view>
+    </view>
+
+    <block wx:if="{{selectedClass}}">
+      <view class="student-score-hero">
+        <view class="student-score-hero__avatar">{{selectedClass.initial}}</view>
+        <view class="student-score-hero__main">
+          <view class="student-score-hero__name">{{selectedClass.name}}</view>
+          <view class="student-score-hero__meta">{{selectedClass.metaText}}</view>
+        </view>
+        <view class="student-score-hero__loading" wx:if="{{classLoading}}">加载中</view>
+      </view>
+
+      <view class="student-metric-grid">
+        <view class="student-metric card">
+          <view class="student-metric__value">{{classStats.memberCount}}</view>
+          <view class="student-metric__label">班级人数</view>
+        </view>
+        <view class="student-metric card">
+          <view class="student-metric__value">{{classStats.recordedCount}}</view>
+          <view class="student-metric__label">有成绩考试</view>
+        </view>
+        <view class="student-metric card">
+          <view class="student-metric__value">{{classStats.averageRateText}}</view>
+          <view class="student-metric__label">平均得分率</view>
+        </view>
+      </view>
+
+      <view class="trend-card card">
+        <view class="trend-card__head">
+          <view>
+            <view class="trend-card__kicker">CLASS TREND</view>
+            <view class="trend-card__title">班级成绩折线图</view>
+            <view class="trend-card__subtitle">每场考试按班级平均得分率比较</view>
+          </view>
+          <view class="trend-card__badge">{{classStats.recordedCount}} 场</view>
+        </view>
+        <view class="trend-card__plot">
+          <score-chart items="{{classGrades}}"></score-chart>
+        </view>
+        <view class="trend-card__foot">
+          <view class="trend-card__foot-dot"></view>
+          <text>按住折线左右滑动，可查看单次班级均分详情</text>
+        </view>
+      </view>
+
+      <view class="section-title">
+        <view class="section-title__main">每次考试</view>
+        <view class="section-title__hint">{{classGrades.length}} 场</view>
+      </view>
+      <view class="list-card card" wx:if="{{classGrades.length}}">
+        <view
+          class="student-grade-row tap-feedback"
+          wx:for="{{classGrades}}"
+          wx:key="exam_id"
+          data-id="{{item.exam_id}}"
+          bindtap="openDetail"
+          hover-class="list-row--pressed"
+          hover-stay-time="120"
+        >
+          <view class="student-grade-main">
+            <view class="student-grade-name">{{item.name}}</view>
+            <view class="student-grade-meta">{{item.exam_date}} · {{item.subject}}</view>
+          </view>
+          <view class="student-grade-score">
+            <view class="{{item.has_score ? 'student-grade-score__value' : 'student-grade-score__empty'}}">{{item.score_text}}</view>
+            <view class="student-grade-score__rate">{{item.rate_text}}</view>
+            <view class="class-grade-count">{{item.recorded_text}}</view>
+          </view>
+          <view class="list-arrow">›</view>
+        </view>
+      </view>
+      <view class="empty card" wx:else>
+        <image class="empty-icon" src="/assets/icons/grades.svg" mode="aspectFit"></image>
+        <view class="empty-title">这个班级暂时没有可统计的考试</view>
+        <view class="empty-hint">录入班级成绩后，趋势会显示在这里</view>
+      </view>
+    </block>
+
+    <view class="empty card student-select-empty" wx:else>
+      <view class="empty-title">先选择一个班级</view>
+      <view class="empty-text">选择后会显示班级历次考试的平均分和折线趋势。</view>
+    </view>
+  </view>
+
+  <view class="grade-mode-panel" wx:else>
+    <view class="section-title">
+      <view class="section-title__main">学生成绩趋势</view>
+      <view class="section-title__hint">按学生查看</view>
+    </view>
+
+    <view class="student-picker-card card">
+      <view class="student-picker-card__label">选择学生</view>
+      <picker
+        mode="selector"
+        range="{{studentNames}}"
+        value="{{studentIndex < 0 ? 0 : studentIndex}}"
+        bindchange="changeStudent"
+        disabled="{{!studentNames.length}}"
+      >
+        <view class="student-picker">
+          <view class="student-picker__main">
+            <view class="student-picker__name">
+              {{selectedStudent ? selectedStudent.name : (studentNames.length ? '点这里选择学生' : '还没有学生档案')}}
+            </view>
+            <view class="student-picker__meta" wx:if="{{selectedStudent}}">
+              {{selectedStudent.school || '未填学校'}} · {{selectedStudent.grade || '未填年级'}}
+            </view>
+          </view>
+          <view class="student-picker__arrow">›</view>
+        </view>
+      </picker>
+      <view class="student-picker-card__hint">按学生历次考试统计</view>
+    </view>
+
+    <block wx:if="{{selectedStudent}}">
+      <view class="student-score-hero">
+        <view class="student-score-hero__avatar">{{selectedStudent.initial}}</view>
+        <view class="student-score-hero__main">
+          <view class="student-score-hero__name">{{selectedStudent.name}}</view>
+          <view class="student-score-hero__meta">{{selectedStudent.classesText}}</view>
+        </view>
+        <view class="student-score-hero__loading" wx:if="{{studentLoading}}">加载中</view>
+      </view>
+
+      <view class="student-metric-grid">
+        <view class="student-metric card">
+          <view class="student-metric__value">{{studentStats.recordedCount}}</view>
+          <view class="student-metric__label">已录成绩</view>
+        </view>
+        <view class="student-metric card">
+          <view class="student-metric__value">{{studentStats.latestText}}</view>
+          <view class="student-metric__label">最近一次</view>
+        </view>
+        <view class="student-metric card">
+          <view class="student-metric__value">{{studentStats.averageRateText}}</view>
+          <view class="student-metric__label">平均得分率</view>
+        </view>
+      </view>
+
+      <view class="trend-card card">
+        <view class="trend-card__head">
+          <view>
+            <view class="trend-card__kicker">STUDENT TREND</view>
+            <view class="trend-card__title">成绩折线图</view>
+            <view class="trend-card__subtitle">不同满分统一按得分率比较</view>
+          </view>
+          <view class="trend-card__badge">{{studentStats.recordedCount}} 次</view>
+        </view>
+        <view class="trend-card__plot">
+          <score-chart items="{{studentGrades}}"></score-chart>
+        </view>
+        <view class="trend-card__foot">
+          <view class="trend-card__foot-dot"></view>
+          <text>按住折线左右滑动，可查看单次考试分数与得分率</text>
+        </view>
+      </view>
+
+      <view class="section-title">
+        <view class="section-title__main">每次成绩</view>
+        <view class="section-title__hint">{{studentGrades.length}} 场</view>
+      </view>
+      <view class="list-card card" wx:if="{{studentGrades.length}}">
+        <view
+          class="student-grade-row tap-feedback"
+          wx:for="{{studentGrades}}"
+          wx:key="exam_id"
+          data-id="{{item.exam_id}}"
+          bindtap="openDetail"
+          hover-class="list-row--pressed"
+          hover-stay-time="120"
+        >
+          <view class="student-grade-main">
+            <view class="student-grade-name">{{item.name}}</view>
+            <view class="student-grade-meta">{{item.exam_date}} · {{item.subject}}</view>
+          </view>
+          <view class="student-grade-score">
+            <view class="{{item.has_score ? 'student-grade-score__value' : 'student-grade-score__empty'}}">{{item.score_text}}</view>
+            <view class="student-grade-score__rate">{{item.rate_text}}</view>
+          </view>
+          <view class="list-arrow">›</view>
+        </view>
+      </view>
+      <view class="empty card" wx:else>
+        <image class="empty-icon" src="/assets/icons/grades.svg" mode="aspectFit"></image>
+        <view class="empty-title">该学生暂时没有考试记录</view>
+        <view class="empty-hint">录入成绩后会自动显示</view>
+      </view>
+    </block>
+
+    <view class="empty card student-select-empty" wx:else>
+      <view class="empty-title">先选择一名学生</view>
+      <view class="empty-text">选择后会显示他的历次成绩和折线趋势。</view>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+  </block>
+</view>

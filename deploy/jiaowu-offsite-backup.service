@@ -1,0 +1,18 @@
+[Unit]
+Description=ZhiFlow compressed offsite backup upload
+After=jiaowu-backup.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jiaowu
+Group=jiaowu
+WorkingDirectory=/opt/score_tracker_cloud
+EnvironmentFile=/etc/jiaowu/offsite.env
+ExecStart=/opt/score_tracker_cloud/.venv/bin/python /opt/score_tracker_cloud/tools/offsite_backup.py upload --backup-root /srv/score_tracker/server-backups
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/srv/score_tracker/server-backups

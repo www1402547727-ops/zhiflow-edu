@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="page-heading motion-enter">
+    <view class="page-kicker">CLASS MEMBERS</view>
+    <view class="page-title">{{className || '班级名单'}}</view>
+    <view class="page-subtitle">所有新学生统一在「学生名册」建档（一次录完学校、年级与入班），此处直接勾选本班成员。</view>
+  </view>
+
+  <view class="quick-add-card card motion-enter">
+    <view class="quick-add-card__row">
+      <view class="quick-add-card__info">
+        <view class="quick-add-card__title">需要录入还没建档的新学生？</view>
+        <view class="quick-add-card__sub">统一在「学生名册」录入学校、年级并勾选班级，回来后自动同步</view>
+      </view>
+      <view class="member-action-pill" bindtap="goAddStudents">＋ 去学生名册建档 ›</view>
+    </view>
+  </view>
+
+  <view class="member-summary card motion-enter">
+    <view>
+      <view class="member-count">{{selectedIds.length}} <text class="member-total">/ {{students.length}} 人</text></view>
+      <view class="member-label">当前已勾选本班学生</view>
+    </view>
+    <view class="member-quick-actions" wx:if="{{students.length}}">
+      <view class="member-action-pill" bindtap="selectAll">全选</view>
+      <view class="member-action-pill member-action-pill--muted" bindtap="clearAll">清空</view>
+    </view>
+  </view>
+
+  <checkbox-group bindchange="onSelectionChange">
+    <view class="list-card card motion-enter" wx:if="{{students.length}}">
+      <label class="list-row member-row" wx:for="{{students}}" wx:key="id">
+        <checkbox value="{{item.id}}" checked="{{item.checked}}" color="#0f6b58" />
+        <view class="list-main">
+          <view class="list-title">{{item.name}}</view>
+          <view class="list-meta">{{item.school ? item.school + ' · ' : ''}}{{item.grade || '未填年级'}} · {{item.kind}}</view>
+        </view>
+      </label>
+    </view>
+  </checkbox-group>
+  <view class="empty card" wx:if="{{!loading && !students.length}}">还没有学生档案，可在上方直接输入姓名添加</view>
+  <view class="empty card" wx:if="{{loading}}">正在加载…</view>
+
+  <button class="primary-btn save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存班级名单 ({{selectedIds.length}}人)</button>
+  <view class="safe-bottom"></view>
+</view>

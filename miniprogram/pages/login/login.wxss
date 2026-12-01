@@ -1,0 +1,495 @@
+.login-page {
+  min-height: 100vh;
+  padding: calc(112rpx + env(safe-area-inset-top)) var(--space-page) var(--space-page);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(22, 148, 122, 0.22), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(192, 114, 20, 0.08), transparent 36%),
+    linear-gradient(165deg, #f6f8f5 0%, #eaf3ef 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.glow {
+  position: absolute;
+  border-radius: 999rpx;
+  filter: blur(6rpx);
+  pointer-events: none;
+}
+
+.glow-one {
+  width: 340rpx;
+  height: 340rpx;
+  right: -160rpx;
+  top: 150rpx;
+  background: rgba(49, 137, 89, 0.11);
+}
+
+.glow-two {
+  width: 250rpx;
+  height: 250rpx;
+  left: -150rpx;
+  bottom: 80rpx;
+  background: rgba(196, 158, 74, 0.1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  position: relative;
+  z-index: 1;
+}
+
+.brand-mark {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: var(--radius-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 50rpx;
+  font-weight: 800;
+  background: var(--brand);
+  box-shadow: var(--shadow-card);
+}
+
+.brand-title {
+  color: var(--brand-ink);
+  font-size: 42rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+}
+
+.brand-subtitle {
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: 24rpx;
+}
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  margin-top: 84rpx;
+  padding: 40rpx var(--space-6) 36rpx;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.login-heading {
+  color: var(--brand-ink);
+  font-size: 42rpx;
+  font-weight: 800;
+}
+
+.login-caption {
+  margin-top: 8rpx;
+  margin-bottom: 36rpx;
+  color: var(--muted);
+  font-size: 25rpx;
+}
+
+.wechat-btn {
+  height: 92rpx;
+  line-height: 92rpx;
+  color: #ffffff;
+  background: var(--brand);
+  box-shadow: 0 12rpx 28rpx rgba(23, 122, 75, 0.2);
+}
+
+.login-main-btn {
+  height: 92rpx;
+  box-shadow: 0 12rpx 28rpx rgba(23, 122, 75, 0.2);
+}
+
+.wechat-secondary {
+  margin-top: 18rpx;
+}
+
+.wechat-btn-disabled {
+  color: rgba(255, 255, 255, 0.86);
+  background: #75b793;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin: 30rpx 0 28rpx;
+  color: #909a93;
+  font-size: 22rpx;
+}
+
+.login-divider::before,
+.login-divider::after {
+  height: 1rpx;
+  flex: 1;
+  background: #e6ece8;
+  content: "";
+}
+
+.bind-panel {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4rpx;
+}
+
+.bind-header {
+  order: 0;
+}
+
+.bind-order-1 {
+  order: 1;
+}
+
+.bind-order-2 {
+  order: 2;
+}
+
+.account-bind-section {
+  order: 3;
+}
+
+.wechat-hero-note {
+  margin-top: 14rpx;
+  color: var(--subtle);
+  text-align: center;
+  font-size: 22rpx;
+}
+
+.teacher-register-card {
+  margin-bottom: 22rpx;
+  padding: 28rpx 24rpx 26rpx;
+  border: 1rpx solid #c7dfd0;
+  border-radius: 26rpx;
+  background: linear-gradient(155deg, #f6fbf8, #ebf6ef);
+}
+
+.teacher-name-field {
+  margin-top: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.bind-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.bind-caption {
+  margin-top: 9rpx;
+  margin-bottom: 28rpx;
+  color: #78837b;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.bind-cancel {
+  padding: 24rpx 12rpx 4rpx;
+  color: #647169;
+  text-align: center;
+  font-size: 25rpx;
+}
+
+.guardian-card {
+  margin-bottom: 22rpx;
+  padding: 26rpx 24rpx 24rpx;
+  border: 1rpx solid #dce9e0;
+  border-radius: 26rpx;
+  background: linear-gradient(155deg, #f9fcf9, #f0f7f2);
+}
+
+.guardian-title {
+  color: #243b2c;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.guardian-caption {
+  margin-top: 8rpx;
+  color: #738078;
+  font-size: 23rpx;
+  line-height: 1.55;
+}
+
+.code-input {
+  letter-spacing: 3rpx;
+  font-weight: 700;
+}
+
+.secondary-action {
+  height: 82rpx;
+  line-height: 82rpx;
+  margin-top: 4rpx;
+  color: #176b45;
+  border: 1rpx solid #bdd8c6;
+  border-radius: 20rpx;
+  background: #ffffff;
+  font-size: 27rpx;
+  font-weight: 650;
+}
+
+.invite-preview {
+  margin-top: 24rpx;
+  padding: 22rpx;
+  border-radius: 22rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(27, 74, 47, 0.07);
+}
+
+.invite-student {
+  color: #203729;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.invite-meta,
+.invite-teacher {
+  margin-top: 6rpx;
+  color: #7b877f;
+  font-size: 23rpx;
+}
+
+.profile-picker {
+  margin-top: 20rpx;
+}
+
+.picker-value {
+  min-height: 82rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid #dfe8e2;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  color: #34433a;
+  background: #f8fbf8;
+  font-size: 27rpx;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-top: 20rpx;
+  padding: 18rpx 0;
+  border-top: 1rpx solid #edf1ee;
+}
+
+.switch-title {
+  color: #34433a;
+  font-size: 25rpx;
+  font-weight: 650;
+}
+
+.switch-caption {
+  margin-top: 5rpx;
+  color: #879189;
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+
+.account-bind-toggle {
+  padding: 24rpx 6rpx 10rpx;
+  color: #617068;
+  text-align: center;
+  font-size: 24rpx;
+}
+
+.account-bind-panel {
+  margin-top: 10rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #e8eee9;
+}
+
+.choice-card {
+  position: relative;
+  width: 100%;
+  min-height: 112rpx;
+  margin-bottom: 14rpx;
+  padding: 22rpx 64rpx 22rpx 24rpx;
+  border: 1rpx solid #dce7df;
+  border-radius: 22rpx;
+  color: #263a2d;
+  background: #f9fbf9;
+  text-align: left;
+}
+
+.choice-title {
+  font-size: 29rpx;
+  font-weight: 750;
+}
+
+.choice-subtitle {
+  margin-top: 7rpx;
+  color: #7e8a82;
+  font-size: 22rpx;
+}
+
+.choice-arrow {
+  position: absolute;
+  top: 32rpx;
+  right: 24rpx;
+  color: #9aa59d;
+  font-size: 38rpx;
+}
+
+.field {
+  margin-bottom: 26rpx;
+}
+
+.field-label {
+  margin: 0 4rpx 12rpx;
+  color: #445049;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.field-input {
+  width: 100%;
+  height: 92rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid #dfe8e2;
+  border-radius: var(--radius-button);
+  background: #f9fbf9;
+  font-size: 30rpx;
+}
+
+.field-input:focus {
+  border-color: #76ad8d;
+  background: #ffffff;
+}
+
+.placeholder {
+  color: #a5aea8;
+}
+
+.field-help {
+  margin-top: 10rpx;
+  color: #89938c;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.server-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: -2rpx 4rpx 24rpx;
+  color: #6d786f;
+  font-size: 24rpx;
+}
+
+.chevron {
+  font-size: 30rpx;
+}
+
+.server-field {
+  padding: 20rpx;
+  margin-top: -8rpx;
+  border-radius: var(--radius-button);
+  background: #f4f8f5;
+}
+
+.error-box {
+  margin: 4rpx 0 24rpx;
+  padding: 18rpx 22rpx;
+  border-radius: var(--radius-button);
+  color: #a33333;
+  background: #fcecec;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.login-btn {
+  margin-top: 8rpx;
+}
+
+.account-login-btn {
+  height: 84rpx;
+  color: var(--brand);
+  border: 1rpx solid #cfe2d5;
+  background: var(--surface);
+  box-shadow: none;
+  font-size: 26rpx;
+}
+
+.demo-entry {
+  margin: 26rpx 0 18rpx;
+  padding: 20rpx;
+  border-radius: var(--radius-button);
+  background: #f4f8f5;
+}
+
+.demo-caption {
+  color: var(--muted);
+  text-align: center;
+  font-size: 22rpx;
+}
+
+.demo-actions {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.demo-btn {
+  flex: 1;
+  height: 68rpx;
+  color: var(--brand);
+  background: var(--surface);
+  font-size: 23rpx;
+}
+
+.demo-btn--parent {
+  color: #53635a;
+  background: #eef2ef;
+}
+
+.demo-note {
+  margin-top: 12rpx;
+  color: var(--subtle);
+  text-align: center;
+  font-size: 20rpx;
+}
+
+.teacher-apply-btn {
+  width: 100%;
+  height: 88rpx;
+  color: var(--brand);
+  border: 2rpx solid var(--brand);
+  border-radius: var(--radius-button);
+  background: transparent;
+  font-size: 25rpx;
+  font-weight: 750;
+  line-height: 88rpx;
+  white-space: nowrap;
+}
+
+.login-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 34rpx;
+  color: #8a958e;
+  text-align: center;
+  font-size: 22rpx;
+}
+
+.login-links {
+  display: flex;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+  color: var(--brand);
+}
+
+.contact-btn {
+  width: 210rpx;
+  height: 58rpx;
+  margin: 0 auto 12rpx;
+  color: var(--muted);
+  background: #eef3ef;
+  font-size: 21rpx;
+}

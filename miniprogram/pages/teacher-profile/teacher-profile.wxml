@@ -1,0 +1,122 @@
+<view class="page teacher-profile-page">
+  <view class="profile-hero">
+    <view class="profile-hero__halo profile-hero__halo--one"></view>
+    <view class="profile-hero__halo profile-hero__halo--two"></view>
+    <view class="profile-hero__topline">
+      <view class="profile-hero__kicker">ZhiFlow 老师名片</view>
+      <view class="profile-hero__demo" wx:if="{{isDemo}}">演示资料</view>
+    </view>
+    <view class="profile-identity">
+      <view class="profile-avatar">{{initials}}</view>
+      <view class="profile-copy">
+        <view class="profile-name">{{profile.name}}</view>
+        <view class="profile-subject" wx:if="{{profile.subject}}">
+          {{profile.subject}}老师
+        </view>
+        <view class="profile-subject" wx:else>任课老师</view>
+      </view>
+    </view>
+    <view class="profile-intro" wx:if="{{profile.intro}}">
+      {{profile.intro}}
+    </view>
+    <view class="profile-intro profile-intro--empty" wx:else>
+      暂无老师介绍
+    </view>
+  </view>
+
+  <view class="profile-actions card">
+    <button class="primary-btn profile-share" open-type="share">
+      {{isOwner ? '分享给家长' : '推荐给朋友'}}
+    </button>
+    <button class="secondary-btn profile-contact" open-type="contact">
+      在线咨询
+    </button>
+    <button
+      wx:if="{{profile.wechatEnabled && profile.wechat}}"
+      class="profile-wechat-copy"
+      bindtap="copyWechat"
+    >
+      复制老师微信
+    </button>
+  </view>
+
+  <view class="privacy-note">
+    这张名片只包含老师主动公开的资料，不包含学生姓名、成绩、学校、地址或课堂反馈。
+  </view>
+
+  <block wx:if="{{canEdit}}">
+    <view class="section-title">
+      <view>
+        <view class="section-title__main">编辑我的名片</view>
+        <view class="section-title__hint">保存后，再点上方按钮分享</view>
+      </view>
+    </view>
+
+    <view class="profile-form card">
+      <view class="form-group">
+        <view class="form-label">名片姓名</view>
+        <view class="form-readonly">{{profile.name}}</view>
+        <view class="form-help">姓名随“我的”页面显示姓名同步，可在那里修改。</view>
+      </view>
+      <view class="form-group">
+        <view class="form-label">任教科目</view>
+        <input
+          class="form-input"
+          maxlength="20"
+          value="{{subjectDraft}}"
+          placeholder="例如：数学"
+          placeholder-class="form-placeholder"
+          bindinput="onSubjectInput"
+        />
+      </view>
+      <view class="form-group">
+        <view class="form-label">老师介绍</view>
+        <textarea
+          class="form-textarea"
+          maxlength="56"
+          value="{{introDraft}}"
+          placeholder="简单介绍教学方向或沟通方式"
+          placeholder-class="form-placeholder"
+          bindinput="onIntroInput"
+        ></textarea>
+        <view class="form-help">最多 56 个字，分享时会随名片一起展示。</view>
+      </view>
+      <view class="form-group">
+        <view class="wechat-switch-row">
+          <view>
+            <view class="form-label form-label--inline">公开我的微信号</view>
+            <view class="form-help">默认关闭，开启后看到名片的人可以复制。</view>
+          </view>
+          <switch
+            color="#177A4B"
+            checked="{{wechatEnabledDraft}}"
+            bindchange="onWechatToggle"
+          />
+        </view>
+        <input
+          wx:if="{{wechatEnabledDraft}}"
+          class="form-input wechat-input"
+          maxlength="40"
+          value="{{wechatDraft}}"
+          placeholder="填写要公开的微信号"
+          placeholder-class="form-placeholder"
+          bindinput="onWechatInput"
+        />
+      </view>
+      <button
+        class="primary-btn"
+        loading="{{saving}}"
+        disabled="{{saving}}"
+        bindtap="saveProfile"
+      >保存名片资料</button>
+    </view>
+  </block>
+
+  <view class="profile-bottom-note">
+    <view class="profile-bottom-note__title">关于推荐</view>
+    <view class="profile-bottom-note__copy">
+      家长可把这张名片推荐给其他家长；打开名片的人无需查看孩子的任何学习数据。
+    </view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>

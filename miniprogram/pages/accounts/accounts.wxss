@@ -1,0 +1,179 @@
+.invite-hero {
+  padding: 28rpx 26rpx;
+  border: 1rpx solid rgba(15, 107, 88, 0.16);
+}
+
+.invite-hero__badge {
+  display: inline-flex;
+  padding: 5rpx 16rpx;
+  border-radius: 999rpx;
+  color: var(--brand);
+  background: var(--green-100);
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.invite-hero__title {
+  margin-top: 12rpx;
+  color: var(--brand-ink);
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.invite-hero__desc {
+  margin-top: 8rpx;
+  color: var(--muted);
+  font-size: 23rpx;
+  line-height: 1.55;
+}
+
+.invite-hero__picker-group {
+  margin-top: 22rpx;
+}
+
+.invite-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+
+.invite-picker__arrow {
+  color: var(--subtle);
+  font-size: 36rpx;
+}
+
+.invite-result {
+  margin-top: 24rpx;
+  padding: 26rpx 24rpx;
+  border-radius: 24rpx;
+  background: #f5fbf8;
+  border: 1rpx solid rgba(15, 107, 88, 0.16);
+  text-align: center;
+}
+
+.invite-result__student {
+  color: var(--muted);
+  font-size: 23rpx;
+  font-weight: 650;
+}
+
+.invite-result__code {
+  margin-top: 12rpx;
+  color: var(--brand);
+  font-size: 56rpx;
+  font-weight: 850;
+  letter-spacing: 8rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.invite-result__expire {
+  margin-top: 8rpx;
+  color: var(--subtle);
+  font-size: 20rpx;
+}
+
+.invite-result__actions {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 22rpx;
+}
+
+.invite-action-btn {
+  flex: 1;
+  height: 78rpx;
+  line-height: 1.2;
+  font-size: 24rpx;
+  padding: 0 10rpx;
+}
+
+.manual-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 20rpx;
+  padding: 22rpx 24rpx;
+}
+
+.manual-toggle__title {
+  color: var(--brand-ink);
+  font-size: 26rpx;
+  font-weight: 750;
+}
+
+.manual-toggle__sub {
+  margin-top: 6rpx;
+  color: var(--muted);
+  font-size: 21rpx;
+}
+
+.manual-toggle__arrow {
+  color: var(--subtle);
+  font-size: 32rpx;
+  transform: rotate(-90deg);
+  transition: transform var(--motion-switch) var(--motion-curve);
+}
+
+.manual-toggle__arrow--open {
+  transform: rotate(0deg);
+}
+
+.form-card {
+  margin-top: 14rpx;
+}
+
+.account-card {
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.account-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.account-name {
+  font-size: 30rpx;
+  font-weight: 750;
+}
+
+.account-meta,
+.account-time {
+  margin-top: 6rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+}
+
+.account-state {
+  padding: 8rpx 15rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 650;
+}
+
+.account-active {
+  color: var(--green-700);
+  background: var(--green-100);
+}
+
+.account-disabled {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.inline-actions {
+  flex-wrap: wrap;
+}
+
+.inline-actions button {
+  min-width: 140rpx;
+  flex: 1;
+}
+
+.account-invite-btn {
+  box-shadow: none;
+}
